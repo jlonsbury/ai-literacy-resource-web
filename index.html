@@ -440,6 +440,19 @@ nav button .sm,header .btn .sm{display:none}
  #explore aside{width:auto;flex:none;height:78vh;min-height:420px}
  .covtools{flex-wrap:wrap}.axes{margin-left:0;flex-wrap:wrap}
 }
+.mopt{display:none}
+@media(max-width:700px){
+ #explore{padding:8px;gap:8px}
+ #explore #mapwrap{height:calc(100vh - 200px);height:calc(100dvh - 200px);min-height:420px}
+ .mopt{display:inline-block}
+ .maptop{gap:6px;padding:6px 8px}
+ .maptop:not(.openopts) .legend,.maptop:not(.openopts) .axes{display:none}
+ .maptop .seg{width:100%;overflow-x:auto}.maptop .seg button{white-space:nowrap;flex:1}
+ #key,#timebar .tl{display:none!important}
+ #timebar{gap:6px;padding:5px 8px;font-size:12px}
+ .node text.lbl{font-size:10px}
+ .zoomctl{right:8px;bottom:8px}.zoomctl button{width:38px;height:38px}
+}
 </style>
 </head>
 <body>
@@ -483,7 +496,7 @@ nav button .sm,header .btn .sm{display:none}
   <aside id="panel"></aside>
   <section id="mapwrap">
     <div class="maptop">
-      <button class="btn small" data-act="clear" title="Clear the map and choose a new starting point">Start over</button><button class="btn small" data-act="build">Build your own map</button>
+      <button class="btn small" data-act="clear" title="Clear the map and choose a new starting point">Start over</button><button class="btn small" data-act="build">Build your own map</button><button class="btn small mopt" data-act="mapopts" aria-expanded="false">Options ▾</button>
       <div class="seg" id="viewseg"></div>
       <div class="legend" id="legend"></div>
       <div class="axes">
@@ -1263,7 +1276,7 @@ function renderMap(){
     box.insertAdjacentHTML('beforeend',startScreen());
     return;
   }
-  const m={l:120,r:100,t:48,b:64};
+  const tight=W<520,m=tight?{l:46,r:42,t:30,b:50}:{l:120,r:100,t:48,b:64};
   const nodes=items.map(it=>({it,seed:S.seeds.includes(it.id)}));
   const xs=scale(AX.x,nodes,m.l,W-m.r),ys=scale(AX.y,nodes,H-m.b,m.t);
   const sv=AX.s==='endorse'?it=>it.endorse:AX.s==='degree'?it=>it.degree:AX.s==='views'?it=>it.views||0:AX.s==='downloads'?it=>it.downloads||0:()=>1;
@@ -1289,13 +1302,13 @@ function renderMap(){
     const hot=sel&&(a.it.id===sel||b.it.id===sel);if(hot){nb.add(a.it.id);nb.add(b.it.id)}
     h+='<line class="edge'+(hot?' hot':sel?' dim':'')+'" x1="'+a.x.toFixed(1)+'" y1="'+a.y.toFixed(1)+'" x2="'+b.x.toFixed(1)+'" y2="'+b.y.toFixed(1)+'"/>';
   });
-  const labelAll=nodes.length<=26||Z.k>=1.6;
+  const labelAll=nodes.length<=(tight?8:26)||Z.k>=1.6;
   const inColl=id=>{for(const n in COLLS)if(COLLS[n].ids.includes(id))return COLLS[n].color;return null};
   nodes.sort((a,b)=>b.r-a.r).forEach(n=>{
     if(!inTime(n.it))return;
     const it=n.it,c=TCOL[it.type],isSel=it.id===sel,dim=sel&&!isSel&&!nb.has(it.id),cc=inColl(it.id);
     const glyph=it.type==='person'?it.title.split(' ').map(w=>w[0]).join(''):TYPEN[it.type][0];
-    const lbl=it.title.length>30?it.title.slice(0,28)+'…':it.title;
+    const lmax=tight?20:30,lbl=it.title.length>lmax?it.title.slice(0,lmax-2)+'…':it.title;
     const op=n.seed||isSel||!S.fade?1:(.3+.7*fresh(it)),up=isUpcoming(it);
     h+='<g class="node'+(dim?' dim':'')+'" data-act="select" data-id="'+it.id+'" transform="translate('+n.x.toFixed(1)+','+n.y.toFixed(1)+')"><g class="ns" opacity="'+op.toFixed(2)+'">'+
       (S.fresh.has(it.id)?'<circle r="'+(n.r+4)+'" fill="none" stroke="#0E9F9A" stroke-width="2"/>':'')+
@@ -2166,6 +2179,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]');if(!t)return;
   const a=t.dataset.act,id=t.dataset.id,v=t.dataset.v;
   if(a==='moremenu')$('#moremenu').classList.toggle('open');
+  else if(a==='mapopts'){const on=$('.maptop').classList.toggle('openopts');t.setAttribute('aria-expanded',on);t.textContent=on?'Options ▴':'Options ▾';renderMap()}
   else if(a==='open')openPage(id);
   else if(a==='back')goBack();
   else if(a==='hq'){H.q=v;renderHome()}
