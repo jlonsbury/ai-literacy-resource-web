@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Literacy Resource Web (prototype)</title>
+<style>
+:root{
+  --bg:#F5F6F8; --panel:#fff; --ink:#18212D; --muted:#5A6676; --line:#E2E6EC;
+  --accent:#0039A6; --accent-tint:#E9EFFB; --new:#0E9F9A;
+  --story:#B45309; --practice:#0F766E; --resource:#6D28D9; --event:#BE185D; --person:#334155;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+header{display:flex;align-items:center;gap:16px;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:16px;letter-spacing:-.01em}
+.badge{font-size:11px;font-weight:600;background:#FFF4D6;color:#7A5200;border:1px solid #F1D48A;border-radius:99px;padding:2px 9px}
+nav{display:flex;gap:4px;margin-left:8px}
+nav button{border:0;background:none;padding:6px 12px;border-radius:99px;font-weight:600;color:var(--muted)}
+nav button.on{background:var(--accent-tint);color:var(--accent)}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 12px;font-weight:600}
+.btn:hover{border-color:#B9C2CF}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.small{padding:3px 9px;font-size:12px}
+.btn.ghost{border-color:transparent;background:none;color:var(--accent)}
+main{flex:1;min-height:0;display:none}
+main.on{display:flex}
+#explore{gap:12px;padding:12px}
+aside{width:400px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.stages{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--line)}
+.stages button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 8px;font-weight:600;color:var(--muted)}
+.stages button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.stages .n{font-weight:500;opacity:.8;margin-left:4px}
+.tools{padding:10px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.row{display:flex;gap:6px;align-items:center}
+.row>*{flex:1;min-width:0}
+.count{font-size:12px;color:var(--muted);padding:8px 12px 0}
+.list{flex:1;overflow:auto;padding:8px 10px 14px;display:grid;gap:8px;align-content:start}
+.card{border:1px solid var(--line);border-radius:10px;padding:9px 10px;display:grid;grid-template-columns:1fr auto;gap:2px 8px;background:#fff;cursor:pointer}
+.card:hover{border-color:#B9C2CF}
+.card.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-tint)}
+.card.isnew{border-left:4px solid var(--new)}
+.card h4{margin:0;font-size:13.5px;font-weight:600;line-height:1.3}
+.card .sub{font-size:12px;color:var(--muted);grid-column:1}
+.card .why{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.type{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.type.story{color:var(--story)}.type.practice{color:var(--practice)}.type.resource{color:var(--resource)}.type.event{color:var(--event)}.type.person{color:var(--person)}
+.seedbtn{grid-row:1/3;grid-column:2;align-self:start;width:28px;height:28px;border-radius:50%;border:1.5px solid #B9C2CF;background:#fff;font-size:15px;line-height:1;color:var(--muted)}
+.seedbtn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip{display:inline-block;font-size:11.5px;border-radius:99px;padding:1px 8px;background:var(--bg);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip.reason{background:var(--accent-tint);border-color:#CBD8F5;color:#1D3F8F}
+button.chip{cursor:pointer}
+button.chip:hover{border-color:var(--accent);color:var(--accent)}
+.detail{flex:1;overflow:auto;padding:14px}
+.detail h2{margin:4px 0 6px;font-size:18px;line-height:1.25}
+.detail h3{margin:16px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.detail p{margin:0 0 8px}
+.meta{font-size:12.5px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.conn{border-top:1px solid var(--line);padding:7px 0;cursor:pointer}
+.conn:hover .t{color:var(--accent)}
+.conn .t{font-weight:600;font-size:13px}
+.linkish{background:none;border:0;padding:0;color:var(--accent);font-weight:600;text-decoration:underline}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+#mapwrap{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.maptop{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line)}
+.seg{display:flex;background:var(--bg);border-radius:99px;padding:2px}
+.seg button{border:0;background:none;border-radius:99px;padding:3px 10px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.legend{display:flex;gap:4px;flex-wrap:wrap}
+.legend button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:2px 9px 2px 7px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px}
+.legend button.off{opacity:.35}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.axes{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);margin-left:auto}
+.axes select{border:1px solid var(--line);border-radius:6px;padding:2px 4px;background:#fff;font-size:12px}
+#svgbox{flex:1;min-height:0;position:relative}
+svg{width:100%;height:100%;display:block;cursor:grab;touch-action:none;user-select:none}
+svg.panning{cursor:grabbing}
+.zoomctl{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:4px;z-index:3}
+.zoomctl button{width:32px;height:32px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:17px;font-weight:600;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.zoomctl button:hover{border-color:#B9C2CF}
+.edge,.band{vector-effect:non-scaling-stroke}
+.edge{stroke:#C5CCD6;stroke-width:1;opacity:.55}
+.edge.hot{stroke:var(--accent);stroke-width:2;opacity:.9}
+.edge.dim{opacity:.12}
+.node{cursor:pointer}
+.node.dim{opacity:.25}
+.node text.lbl{font-size:11px;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:3px;pointer-events:none}
+.node text.glyph{font-size:10px;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.tick{font-size:11px;fill:var(--muted)}
+.cap{font-size:11.5px;fill:var(--muted);font-weight:600}
+.band{stroke:var(--line);stroke-dasharray:3 4}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;padding:5px 9px;border-radius:6px;max-width:280px;display:none;z-index:5}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:var(--muted);padding:30px}
+.empty b{font-size:17px;color:var(--ink)}
+.trip{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;background:var(--ink);color:#fff;border-radius:10px;padding:8px 12px;display:flex;gap:10px;align-items:center;font-size:13px;z-index:4}
+.trip .btn{padding:3px 10px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;display:none;z-index:20}
+#coverage{flex-direction:column;padding:16px 20px;overflow:auto}
+#coverage h1{font-size:19px;margin:0 0 2px}
+#coverage .lede{color:var(--muted);margin:0 0 12px;max-width:760px}
+.covtools{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.covtools select{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff}
+table.cov{border-collapse:separate;border-spacing:3px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+.cov th{font-size:12px;font-weight:600;color:var(--muted);padding:4px 6px;text-align:center;vertical-align:bottom;max-width:92px}
+.cov th.rowh{text-align:right;white-space:nowrap;max-width:none;color:var(--ink)}
+.cov.wide td{width:64px}
+.cov.wide th:not(.rowh){max-width:72px;font-size:11.5px}
+.cov td{width:86px;height:38px;text-align:center;border-radius:6px;font-weight:600;font-size:13px;cursor:pointer}
+.cov td.zero{background:#fff;border:1.5px dashed #E0A3A3;color:#B03A3A;font-weight:500}
+.cov td.tot{background:none;color:var(--muted);cursor:default;font-weight:500}
+.cov td:not(.tot):hover{outline:2px solid var(--ink)}
+.menu{position:relative}
+.menu .pop{position:absolute;right:0;top:36px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);min-width:240px;padding:6px;display:none;z-index:10}
+.menu.open .pop{display:block}
+.pop button{display:flex;gap:8px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:7px 9px;border-radius:6px}
+.pop button:hover{background:var(--bg)}
+.pop .none{padding:8px 10px;color:var(--muted);font-size:13px}
+dialog{border:0;border-radius:14px;padding:0;width:min(720px,94vw);max-height:92vh;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(20,28,40,.45)}
+dialog form{padding:20px;display:grid;gap:12px}
+dialog h2{margin:0;font-size:18px}
+dialog label{display:grid;gap:4px;font-weight:600;font-size:13px}
+dialog input[type=text],dialog input[type=url],dialog textarea,dialog select{border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-weight:400;background:#fff;width:100%}
+.checks{display:flex;flex-wrap:wrap;gap:6px}
+.checks label{display:inline-flex;grid-auto-flow:column;gap:5px;align-items:center;font-weight:500;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12.5px;cursor:pointer}
+.checks input{margin:0}
+.checks label:has(input:checked){background:var(--accent-tint);border-color:var(--accent);color:var(--accent)}
+.hint{font-weight:400;color:var(--muted);font-size:12px}
+.fbar{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fbar input,.fbar select,.tools select{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;min-width:0}
+.fbar input{grid-column:1/-1}
+#list .fbar{grid-template-columns:2fr repeat(7,1fr)}
+#list .fbar input{grid-column:auto}
+.sect{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-top:4px;display:flex;justify-content:space-between}
+.sect .linkish{text-transform:none;letter-spacing:0;font-size:12px}
+.foot{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:5px;font-size:11.5px;color:var(--muted)}
+.like{border:1px solid var(--line);background:#fff;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.like:hover{border-color:#E11D48;color:#BE123C}
+.like.on{background:#FDE8EE;border-color:#E11D48;color:#BE123C}
+.actions .like{padding:6px 14px;font-size:14px;border-radius:8px}
+.chip.up{background:#FCE7F3;border-color:#F3B6D4;color:#9D174D;font-weight:600}
+.chip.hot{background:#FEF3C7;border-color:#EBCB6B;color:#7A5200;font-weight:600}
+.chip.fade{border-style:dashed}
+.chip.prot{background:#E3F4EA;border-color:#A9D8BC;color:#17603A}
+.card.faded{background:#FAFBFC}
+.card.faded h4{color:var(--muted);font-weight:500}
+.upbtn{border-color:#F3B6D4;color:#9D174D;background:#FDF2F8}
+.chk{display:flex;align-items:center;gap:4px;white-space:nowrap}
+#key{position:absolute;left:12px;top:8px;font-size:11.5px;color:var(--muted);display:flex;gap:14px;background:rgba(255,255,255,.85);padding:3px 8px;border-radius:6px;z-index:2;pointer-events:none;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden}
+.node text.star{font-size:13px;fill:#C99700;text-anchor:middle;dominant-baseline:central;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.node text.upl{fill:#9D174D;font-weight:700}
+@keyframes pulse{0%,100%{opacity:.95}50%{opacity:.15}}
+.pulse{animation:pulse 1.8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+#list,#trends{flex-direction:column;padding:16px 20px;overflow:auto}
+main h1{font-size:19px;margin:0 0 8px}
+#trends .lede{color:var(--muted);margin:0 0 12px;max-width:760px}
+.quick{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.quick button.chip{padding:3px 11px;font-size:12.5px;background:#fff}
+.quick button.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+table.lv{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--line);font-size:13px}
+.lv th{position:sticky;top:-16px;background:#F0F2F5;text-align:left;padding:0;border-bottom:1px solid var(--line);white-space:nowrap}
+.lv th button{border:0;background:none;font-weight:700;padding:8px;width:100%;text-align:left;font-size:12.5px}
+.lv td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.lv tbody tr{cursor:pointer}
+.lv tbody tr:hover{background:var(--accent-tint)}
+.lv tr.faded td{color:var(--muted)}
+.lv tr.faded b{font-weight:500}
+.lv td.ttl{min-width:280px}
+.asof{display:flex;align-items:center;gap:6px;font-weight:600}
+.cov.tr td{width:62px}
+.cov td.tot2{cursor:default}
+.cov td.tot2.z{color:#B9C2CF;background:none}
+.cov td.tot2:hover{outline:none}
+.cov tr.bars td{height:96px;vertical-align:bottom;padding-bottom:0}
+.bar{background:var(--accent);border-radius:3px 3px 0 0;width:64%;margin:0 auto}
+.barv{font-size:12px;color:var(--ink);font-weight:600}
+.cov td.trend{white-space:nowrap;width:auto;padding:0 8px;text-align:left}
+.cov td.upt{color:#17603A;font-weight:700}
+.cov td.dnt{color:#B03A3A;font-weight:700}
+.start{position:absolute;inset:0;overflow:auto;padding:26px 30px;display:flex;flex-direction:column;gap:14px}
+.start h2{margin:0;font-size:20px}
+.start p{margin:0;color:var(--muted);max-width:640px}
+.start h3{margin:8px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.starts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.starts button,.starts .pickc{border:1px solid var(--line);background:#fff;border-radius:10px;padding:11px 12px;text-align:left;display:grid;gap:3px}
+.starts button:hover{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-tint)}
+.starts b{font-size:14px}
+.starts span{font-size:12.5px;color:var(--muted)}
+.starts select{border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:#fff;margin-top:3px;width:100%}
+.buildcard{border:1.5px dashed #9FB4E3;background:var(--accent-tint);border-radius:12px;padding:14px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.buildcard div{flex:1;min-width:220px}
+.buildcard b{font-size:15px}
+dialog form{max-height:92vh;overflow:auto}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:10px;margin:0}
+fieldset[hidden],label[hidden]{display:none}
+legend{font-weight:700;font-size:13px;padding:0 6px}
+dialog input[type=date]{border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-weight:400;background:#fff;width:100%}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:99px;padding:1px 9px;border:1px solid}
+.pill.yes,.chip.att.yes{background:#E3F4EA;border-color:#A9D8BC;color:#17603A}
+.pill.maybe,.chip.att.maybe{background:#FEF3C7;border-color:#EBCB6B;color:#7A5200}
+.pill.no,.chip.att.no{background:#FBE9E9;border-color:#E9B4B4;color:#9B2C2C}
+.pill.past{background:var(--bg);border-color:var(--line);color:var(--muted)}
+.evbox{border:1px solid var(--line);border-left-width:4px;border-radius:10px;padding:10px 12px;margin:8px 0 10px;background:#FBFCFD}
+.evbox.yes{border-left-color:#2E9E62}.evbox.maybe{border-left-color:#D9A514}.evbox.no{border-left-color:#C94A4A}
+.evhead{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.evbox dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0 0 10px;font-size:13px}
+.evbox dt{color:var(--muted)}
+.evbox dd{margin:0}
+.evbox select,.quick select{border:1px solid var(--line);border-radius:6px;padding:2px 5px;background:#fff}
+a.btn{text-decoration:none;display:inline-block}
+a.btn.primary{color:#fff}
+.dtabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:10px 0 12px}
+.dtabs button{border:0;background:none;padding:7px 10px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;font-size:13px}
+.dtabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+.msg{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;background:#fff}
+.msg.mine{background:var(--accent-tint);border-color:#CBD8F5}
+.msg .mh{display:flex;gap:6px;align-items:center;font-size:13px}
+.msg .mh .meta{margin-left:auto}
+.msg p{margin:4px 0 0}
+.compose{margin-top:12px;display:grid;gap:6px}
+.compose textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;resize:vertical}
+.file{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+.file .ext{flex:none;width:42px;height:42px;border-radius:8px;background:var(--accent-tint);color:var(--accent);font-size:10.5px;font-weight:700;display:grid;place-items:center}
+.file .fn{font-weight:600;word-break:break-word}
+.drop{display:grid;gap:6px;justify-items:center;text-align:center;border:1.5px dashed #9FB4E3;border-radius:12px;padding:16px;margin-top:10px;font-weight:700;color:var(--accent);cursor:pointer;background:#FBFCFF}
+.drop input{font-weight:400;color:var(--ink);max-width:100%}
+.drop:hover{background:var(--accent-tint)}
+#wiz{padding:18px 20px;display:grid;gap:12px;max-height:92vh;overflow:auto}
+.wizhead{display:flex;align-items:center;gap:10px}
+.wizhead .meta{flex:1}
+.wizbar{height:4px;background:var(--line);border-radius:4px;overflow:hidden}
+.wizbar i{display:block;height:100%;background:var(--accent);transition:width .2s}
+.recap{display:grid;gap:3px}
+.recap button{border:0;background:var(--bg);border-radius:8px;padding:5px 9px;text-align:left;font-size:12.5px;display:flex;gap:8px}
+.recap button:hover{background:var(--accent-tint)}
+.recap span{color:var(--muted);font-weight:600;min-width:62px}
+.wizq{display:grid;gap:10px}
+.wizq h2{font-size:19px;margin:6px 0 0;line-height:1.3}
+.wizq p{margin:0}
+.wizq label{display:grid;gap:4px;font-weight:600;font-size:13px}
+.wizq input[type=text],.wizq input[type=url],.wizq input[type=date],.wizq textarea,.wizq select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-weight:400;background:#fff;width:100%;font-size:14px}
+.wizq .checks label{display:inline-flex}
+.wizq .drop{display:grid}
+.checks label.sug{border-color:#9FB4E3}
+.checks label.sug::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:2px}
+.wtypes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wtypes button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:14px;text-align:left;display:grid;gap:4px}
+.wtypes button:hover,.wtypes button.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-tint)}
+.wtypes b{font-size:15px;text-transform:none;letter-spacing:0}
+.wtypes span{font-size:12.5px;color:var(--muted)}
+.wizfoot{display:flex;gap:8px;align-items:center;justify-content:flex-end}
+.werr{flex:1;color:#9B2C2C;font-weight:600;font-size:13px}
+.minebar{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#FFF8E6;border:1px solid #F1D48A;border-radius:8px;padding:6px 10px;font-size:12.5px;margin-top:4px}
+.btn.danger{color:#9B2C2C;border-color:#E9B4B4}
+.btn.danger:hover{background:#FBE9E9}
+.msg .mh .linkish{font-size:12px;font-weight:500;color:#9B2C2C}
+.wtypes.one{grid-template-columns:1fr}
+.wnote{color:#17603A;font-weight:600;font-size:13px;margin-right:auto}
+.werr:empty,.wnote:empty{display:none}
+.werr{flex:0 1 auto;margin-right:auto}
+.formmode h2{font-size:14px;margin:10px 0 0}
+.formmode .rvhead{display:none}
+.tagbar{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:12px;margin-top:6px}
+.tagbar h2{margin:0;flex:1;font-size:16px}
+.warnbox{background:#FFF8E6;border:1px solid #F1D48A;border-radius:10px;padding:8px 12px;font-size:13px}
+.warnbox ul{margin:4px 0 0;padding-left:18px}
+.aisteps{margin:0;padding-left:20px;display:grid;gap:5px}
+#aiPrompt,#aiJson{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.45}
+#aiPrompt{background:var(--bg)}
+#timebar{display:flex;gap:10px;align-items:center;padding:7px 12px;border-top:1px solid var(--line);font-size:13px}
+#timebar input{flex:1;min-width:80px;accent-color:#0039A6}
+#timebar .tl{color:var(--muted);font-weight:600}
+#timeLbl{min-width:210px;font-weight:600}
+.tripbar{display:grid;gap:8px}
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">AI Literacy Resource Web</span>
+  <span class="badge">Prototype · all data is invented</span>
+  <nav>
+    <button data-act="view" data-v="explore" class="on">Explore</button>
+    <button data-act="view" data-v="list">List</button>
+    <button data-act="view" data-v="coverage">Coverage</button>
+    <button data-act="view" data-v="trends">Trends</button>
+  </nav>
+  <span class="spacer"></span>
+  <button class="btn upbtn" id="upbtn" data-act="upcoming">Upcoming events</button>
+  <div class="menu" id="colmenu">
+    <button class="btn" data-act="colmenu">Collections ▾</button>
+    <div class="pop" id="colpop"></div>
+  </div>
+  <button class="btn primary" data-act="add">+ Add an item</button>
+</header>
+
+<main id="explore" class="on">
+  <aside id="panel"></aside>
+  <section id="mapwrap">
+    <div class="maptop">
+      <button class="btn small" data-act="clear" title="Clear the map and choose a new starting point">Start over</button><button class="btn small" data-act="build">Build your own map</button>
+      <div class="seg" id="viewseg"></div>
+      <div class="legend" id="legend"></div>
+      <div class="axes">
+        <label>Across <select id="axX"><option value="date">Date added</option><option value="updated">Last updated</option><option value="comp">Learning competency</option><option value="tcomp">Teaching competency</option><option value="area">Focus area</option><option value="college">College</option></select></label>
+        <label>Up <select id="axY"><option value="degree">Connections</option><option value="endorse">Likes</option><option value="views">Views</option><option value="downloads">Downloads</option><option value="type">Item type</option></select></label>
+        <label>Size <select id="axS"><option value="endorse">Likes</option><option value="views">Views</option><option value="downloads">Downloads</option><option value="degree">Connections</option><option value="same">Uniform</option></select></label>
+        <label class="chk"><input type="checkbox" id="fadeChk" checked> Fade older items</label>
+      </div>
+    </div>
+    <div id="svgbox"><svg id="svg"></svg><div id="tip"></div><div id="key"><span><b style="color:#C99700">★</b> gold ring: popular</span><span><b style="color:#BE185D">◌</b> pulsing ring: upcoming event</span><span>paler: old and little used</span></div><div class="zoomctl"><button data-act="zoom" data-v="in" title="Zoom in" aria-label="Zoom in">+</button><button data-act="zoom" data-v="out" title="Zoom out" aria-label="Zoom out">−</button><button data-act="zoom" data-v="fit" title="Reset view" aria-label="Reset view">⤢</button></div></div>
+    <div id="timebar"><button class="btn small" data-act="play" id="playbtn">▶ Play</button><span class="tl">Time</span><input type="range" id="timeR" min="0" max="1" step="1" value="1" aria-label="Show the map as it was at this point in time"><b id="timeLbl"></b><button class="btn small" data-act="timenow">Now</button></div>
+  </section>
+</main>
+
+<main id="list"></main>
+<main id="coverage"></main>
+<main id="trends"></main>
+
+<dialog id="dlg"><div id="wiz"></div></dialog>
+<dialog id="bdlg">
+  <form id="buildform" method="dialog">
+    <h2>Build your own map</h2>
+    <p class="hint" style="margin:-6px 0 0">Tick what you want on the map. Within a group, any ticked option counts; leave a group empty to include everything.</p>
+    <label>Item types<div class="checks" id="bTypes"></div></label>
+    <label>Resource types <span class="hint">(ticking any limits the map to resources)</span><div class="checks" id="bRkinds"></div></label>
+    <label>Colleges and units<div class="checks" id="bColleges"></div></label>
+    <label>Learning competencies<div class="checks" id="bComps"></div></label>
+    <label>Teaching competencies<div class="checks" id="bTcomps"></div></label>
+    <label>Focus areas<div class="checks" id="bAreas"></div></label>
+    <label>Tools<div class="checks" id="bTools"></div></label>
+    <label>Only show<div class="checks"><label><input type="checkbox" name="only" value="prot">Items using only protected tools</label><label><input type="checkbox" name="only" value="hot">Popular items</label><label><input type="checkbox" name="only" value="up">Upcoming events</label><label><input type="checkbox" name="only" value="attend">Events I can attend</label><label><input type="checkbox" name="only" value="fresh">Leave out fading items</label></div></label>
+    <div class="row">
+      <label>How many<select name="n"><option>20</option><option selected>40</option><option>80</option></select></label>
+      <label>Arrange across by<select name="x"><option value="date">Date added</option><option value="updated">Last updated</option><option value="comp">Learning competency</option><option value="tcomp">Teaching competency</option><option value="area">Focus area</option><option value="college" selected>College</option></select></label>
+      <label>Arrange up by<select name="y"><option value="degree">Connections</option><option value="endorse" selected>Likes</option><option value="type">Item type</option></select></label>
+    </div>
+    <div class="row" style="justify-content:flex-end">
+      <span class="hint" id="bcount"></span>
+      <button type="button" class="btn" data-act="closebuild" style="flex:none">Cancel</button>
+      <button class="btn primary" style="flex:none">Build the map</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast"></div>
+
+<script>
+/* ---------- vocabulary ---------- */
+const COMPS=[
+ {id:'how',n:'Understand how AI works',s:'How AI works'},
+ {id:'eval',n:'Evaluate AI output',s:'Evaluate'},
+ {id:'use',n:'Use AI effectively',s:'Use'},
+ {id:'ethics',n:'Ethics and academic integrity',s:'Ethics'},
+ {id:'bias',n:'Bias and equity',s:'Bias'},
+ {id:'privacy',n:'Privacy and data',s:'Privacy'},
+ {id:'disc',n:'AI in the discipline',s:'Discipline'},
+ {id:'create',n:'Create with AI',s:'Create'},
+ {id:'reflect',n:'Reflect on learning with AI',s:'Reflect'}];
+const COMP=Object.fromEntries(COMPS.map(c=>[c.id,c]));
+/* Focus areas: the kind of academic work an item is about. Applied by matching words in the title and topic. */
+const AREAS=[
+ {id:'writing',n:'Writing',s:'Writing',re:/\b(?:writ|essay|draft|thesis|revision|memo|composition|paragraph|report|write-up|copywriting|manuscript|brief|proposal|notes|documentation|discussion posts|reading responses)/i},
+ {id:'research',n:'Research',s:'Research',re:/\b(?:research|literature|study design|study critiques|source|archival|survey|proposal|evidence|historiograph|corpus|grant|investigation|search strategy|citation|citing|reading list|thesis planning)/i},
+ {id:'reading',n:'Critical reading and evaluation',s:'Reading',re:/\b(?:reading|source evaluation|fact-check|critique|analysis|interpretation|argument|critical|evaluating|goes wrong|getting \w+ wrong|compare three)/i},
+ {id:'data',n:'Data and quantitative analysis',s:'Data',re:/\b(?:data|statistic|spreadsheet|model|analytics|dashboard|SQL|GIS|biostat|valuation|financial|graph|stoichiometry|diet analysis|risk assessments|learning analytics)/i},
+ {id:'coding',n:'Coding and computing',s:'Coding',re:/\b(?:coding|debug|code review|programming|algorithm|SQL|automation|prototype|reproducible|systems analysis|text analysis)/i},
+ {id:'problem',n:'Problem solving',s:'Problems',re:/\b(?:problem|worked solutions|proof|error analysis|mechanism|conceptual|stoichiometry|study guides|study strategies|concept maps)/i},
+ {id:'lab',n:'Lab and field work',s:'Lab/field',re:/\b(?:lab|experimental|field|simulation|map interpretation|neighbourhood|outbreak|community assessments)/i},
+ {id:'clinical',n:'Clinical and professional practice',s:'Practice',re:/\b(?:professional practice|clinical|care plan|patient|treatment|counsel|session notes|case |intervention|ventilator|audit documentation|contract|legal|training plans|regulatory|service recovery|business|negotiation|policy memos|programme plans|program evaluation|stakeholder|planning proposals|event plans|investment)/i},
+ {id:'creative',n:'Creative work',s:'Creative',re:/\b(?:design critiques|creative|composition sketches|storyboard|concept development|portfolio|game|production|campaign|visual|multimedia|film|screenwriting|co-creating|student voice|programme notes|personas)/i},
+ {id:'speaking',n:'Speaking and discussion',s:'Speaking',re:/\b(?:speech|debate|discussion|conversation|presentation|negotiation|seminar|pronunciation|role-play|journal club|panel|oral|roundtable)/i},
+ {id:'language',n:'Language learning',s:'Language',re:/\b(?:translation|conversation practice|pronunciation|multilingual|language|cultural comparison|composition drafts)/i},
+ {id:'assessment',n:'Assessment and feedback',s:'Assessment',re:/\b(?:rubric|assess|feedback|peer review|check-in|grade|baseline|portfolio|detector)/i},
+ {id:'policy',n:'Course policy',s:'Policy',re:/\b(?:policy|policies|syllabus|guidelines|disclos|banned|what not to paste|student data|keeps their data)/i},
+ {id:'design',n:'Teaching and course design',s:'Course design',re:/\b(?:course design|lesson|unit plan|instructional|iCollege|classroom|curriculum|module|assignment|slide deck|learning community|teaching experiments|getting started|how I teach|faculty)/i}];
+const AREA=Object.fromEntries(AREAS.map(a=>[a.id,a]));
+// when more than three match, keep the most distinctive ones
+const AREA_RANK=['coding','language','problem','lab','speaking','data','research','creative','policy','assessment','design','clinical','reading','writing'];
+function areasFor(text,must){
+  let a=AREAS.filter(x=>x.re.test(text)).map(x=>x.id);
+  if(must&&!a.includes(must))a.push(must);
+  if(a.length>3){a.sort((x,y)=>(x===must?-1:y===must?1:0)||AREA_RANK.indexOf(x)-AREA_RANK.indexOf(y));a=a.slice(0,3)}
+  a.sort((x,y)=>AREAS.indexOf(AREA[x])-AREAS.indexOf(AREA[y]));
+  return a.length?a:['reading'];
+}
+const AREAFILL={
+ writing:['practice',"Drafting with {tool}: a writing-to-learn routine for {course}",['use','reflect']],
+ research:['resource',"Research guide: finding and checking sources with {tool} in {field}",['eval','disc']],
+ reading:['practice',"Critical reading: annotate what {tool} misses about {field}",['eval']],
+ data:['practice',"Data check: verifying the numbers {tool} gives in {field}",['eval','how']],
+ coding:['practice',"A first coding exercise with {tool} for {field} students",['use','how']],
+ problem:['practice',"Problem solving aloud: students versus {tool} in {field}",['eval','reflect']],
+ lab:['story',"Taking {tool} into the lab and the field in {field}",['disc','use']],
+ clinical:['practice',"Professional practice scenario: when a client asks about AI in {field}",['disc','ethics']],
+ creative:['practice',"Creative project: remixing {field} with {tool}",['create']],
+ speaking:['event',"Discussion hour: talking with students about AI in {field}",['reflect']],
+ language:['resource',"Language support: using {tool} with multilingual students in {field}",['bias','use']],
+ assessment:['resource',"Feedback rubric for AI-assisted work in {field}",['eval']],
+ policy:['resource',"Course policy examples for AI in {field}",['ethics']],
+ design:['resource',"Course design notes: adding AI literacy to {course}",['how','disc']]};
+const DAY=864e5,NOW=Date.now();
+/* Teaching competencies: what instructors practise. The existing COMPS list is what students learn. */
+const TCOMPS=[
+ {id:'design',n:'Design AI-aware assignments',s:'Design'},
+ {id:'expect',n:'Set and communicate AI expectations',s:'Expectations'},
+ {id:'assess',n:'Assess learning when AI is available',s:'Assess'},
+ {id:'teachwith',n:'Teach and give feedback with AI',s:'Teach with AI'},
+ {id:'guide',n:'Guide students’ critical use of AI',s:'Guide'},
+ {id:'equity',n:'Support equitable and accessible use',s:'Equity'},
+ {id:'protect',n:'Protect student data and privacy',s:'Protect data'},
+ {id:'grow',n:'Keep learning with colleagues',s:'Keep learning'}];
+const TCOMP=Object.fromEntries(TCOMPS.map(c=>[c.id,c]));
+function tcompsFor(it){
+  const t=it.title,a=[];
+  if(it.areas.includes('policy'))a.push('expect');
+  if(it.areas.includes('assessment'))a.push('assess');
+  if(it.comps.includes('privacy'))a.push('protect');
+  if(it.comps.includes('bias')||/multilingual|left out|access/i.test(t))a.push('equity');
+  if(/practice partner|slide deck|prompt library|getting started|hands-on|iCollege module|language support|feedback/i.test(t))a.push('teachwith');
+  if(it.areas.includes('design')||/assignment|unit\b|redo|portfolio|workshop|co-creat|project|exercise|routine|scenario/i.test(t))a.push('design');
+  if(it.type==='event'||/learning community|reading group|brown bag|showcase|conversation|differently|stopped|did not know/i.test(t))a.push('grow');
+  if(it.comps.includes('eval')||it.comps.includes('how')||!a.length)a.push('guide');
+  return a.slice(0,3);
+}
+/* Resource types. Applied to resources by matching the title. */
+const RKINDS=[
+ {id:'module',n:'iCollege module',re:/^iCollege module/i},{id:'rubric',n:'Rubric',re:/^(feedback )?rubric/i},{id:'assignment',n:'Assignment',re:/^assignment/i},
+ {id:'policy',n:'Syllabus or policy statement',re:/syllabus statement|course policy/i},{id:'slides',n:'Slide deck',re:/slide deck/i},{id:'handout',n:'Handout',re:/handout/i},
+ {id:'reading',n:'Reading list',re:/reading list/i},{id:'prompts',n:'Prompt library',re:/prompt library/i},{id:'video',n:'Video',re:/video/i},
+ {id:'lesson',n:'Lesson plan or activity',re:/lesson plan/i},{id:'case',n:'Case study',re:/case study/i},{id:'quiz',n:'Quiz or question bank',re:/question bank|quiz/i},
+ {id:'questions',n:'Discussion questions',re:/discussion questions/i},{id:'template',n:'Template',re:/template/i},{id:'guide',n:'Guide or how-to',re:/guide|notes|support/i}];
+RKINDS.forEach(k=>k.s=k.n);
+const RKIND=Object.fromEntries(RKINDS.map(k=>[k.id,k]));
+const rkindFor=t=>(RKINDS.find(k=>k.re.test(t))||RKIND.guide).id;
+const typeLabel=it=>TYPEN[it.type]+(it.rkind?' · '+RKIND[it.rkind].n:'');
+const FILEFOR={module:['iCollege-module-export.zip'],assignment:['Assignment-sheet.docx'],rubric:['Rubric.docx','Rubric.xlsx'],policy:['Syllabus-statement.docx'],slides:['Slides.pptx'],handout:['Handout.pdf'],reading:['Reading-list.pdf'],prompts:['Prompt-library.docx'],video:['Video-transcript.docx','Video.mp4'],guide:['Guide.pdf'],questions:['Discussion-questions.docx'],lesson:['Lesson-plan.docx','Worksheet.pdf'],case:['Case-study.pdf'],quiz:['Question-bank.xlsx'],template:['Template.docx'],
+ practice:['Student-handout.pdf','Instructor-notes.docx','Worksheet.docx'],event:['Slides.pptx','Session-notes.pdf'],story:['Before-and-after-assignment.docx','Student-reflections-anonymised.pdf']};
+const TALK=['I tried this in my section last term. The debrief took longer than planned but it was the best part.','Does this work in a large lecture? I have about 180 students.','Thank you for sharing. I adapted it for an online asynchronous course and am happy to send my version.','How did you handle students who did not want to use AI at all?','We used the protected Copilot for this and it worked fine.','Could you post the rubric you mention?','This pairs well with the syllabus statement template from Faculty Development.','I would love to see this presented at a CETLOE workshop.','Is there a version for graduate students?','Our department adopted this for all sections this fall.','Students said the comparison step was what changed their minds.','One caution: a few students pasted personal details into the tool. I now open with the privacy checklist.','Borrowing this for spring. I will report back.','What did you do about students without reliable access to the tool?'];
+const TALKBACK=['Good question. I gave an opt-out with an equivalent task, and two students took it.','Added the file under Files.','Yes, with smaller groups. Message me and I will share the adjusted timing.','Glad it helped. Tell me what you change; I am still revising it.'];
+/* Event attendance details. Rooms and links in the sample data are invented. */
+const AUD=[['public','Open to the public','Public'],['gsu','Open to all GSU faculty, staff and students','All GSU'],['faculty','Open to all GSU faculty','GSU faculty'],['unit','For the host college or department only','Host unit only'],['invite','By invitation only','Invitation only']];
+const AUDN=Object.fromEntries(AUD.map(a=>[a[0],a]));
+const ME=[['faculty','GSU faculty'],['gsu','GSU staff or student'],['public','Not at GSU']];
+const FORMATS={person:'In person',online:'Online',hybrid:'In person and online'};
+const PLACES=['Library North, CETLOE studio','Student Center East, room 216','25 Park Place, room 223','Langdale Hall, room 400','Urban Life Building, room 170','Petit Science Center, room 124','Clarkston campus, building CN, room 2220','Dunwoody campus, building NE, room 1400'];
+const TIMES=['9:30 to 10:30 am','11:00 am to 12:00 pm','12:00 to 1:00 pm','12:15 to 1:15 pm','1:30 to 3:00 pm','3:00 to 4:00 pm','4:00 to 5:30 pm'];
+const TOOLS=['Microsoft Copilot','ChatGPT','Claude','Gemini','NotebookLM','Perplexity','GitHub Copilot','Adobe Firefly','Elicit','Zoom AI Companion','D2L Lumi'];
+const TOOLW=[9,8,4,4,4,2,0,0,2,2,2];
+/* PLACEHOLDER: which tools the university licenses with enterprise data protection. Replace with the real list. */
+const PROTECTED=['Microsoft Copilot','Adobe Firefly','Zoom AI Companion','D2L Lumi'];
+const CTXS=['Large lecture','Online asynchronous','Writing-intensive','Lab','Studio','Clinical','Seminar','Graduate','First-year','Capstone','Assessment redesign','Syllabus policy'];
+const TYPES=[['story','Story'],['practice','Practice'],['resource','Resource'],['event','Event'],['person','Person']];
+const TYPEN=Object.fromEntries(TYPES);
+const TCOL={story:'#B45309',practice:'#0F766E',resource:'#6D28D9',event:'#BE185D',person:'#334155'};
+
+/* Colleges, departments and courses approximate Georgia State's structure; course numbers are illustrative. */
+const D=(n,field,topics,courses,x)=>Object.assign({n,field,topics,courses:courses||[]},x||{});
+const COLLEGES=[
+ {id:'cas',name:'College of Arts & Sciences',ab:'CAS',w:30,bias:['eval','disc','how'],depts:[
+  D('English','writing',['thesis development','peer review','source evaluation','revision'],[['ENGL 1101','English Composition I'],['ENGL 1102','English Composition II'],['ENGL 3050','Introduction to Rhetoric and Advanced Composition'],['ENGL 3130','Business Writing']],{ctx:['Writing-intensive','First-year']}),
+  D('Computer Science','computing',['debugging','code review','algorithm analysis','pair programming'],[['CSC 1301','Principles of Computer Science I'],['CSC 2720','Data Structures'],['CSC 4520','Design and Analysis of Algorithms'],['CSC 4810','Artificial Intelligence']],{tools:['GitHub Copilot','ChatGPT'],ctx:['Lab']}),
+  D('Biology','the life sciences',['lab reports','experimental design','reading primary literature','data interpretation'],[['BIOL 1103K','Introductory Biology I'],['BIOL 2107K','Principles of Biology I'],['BIOL 3800','Molecular Cell Biology']],{ctx:['Lab','Large lecture']}),
+  D('Chemistry','chemistry',['problem sets','lab safety write-ups','reaction mechanisms','stoichiometry practice'],[['CHEM 1211K','Principles of Chemistry I'],['CHEM 1212K','Principles of Chemistry II'],['CHEM 2400','Organic Chemistry I']],{ctx:['Lab','Large lecture']}),
+  D('Mathematics & Statistics','mathematics',['worked solutions','proof writing','statistical reasoning','error analysis'],[['MATH 1111','College Algebra'],['MATH 1401','Elementary Statistics'],['MATH 2211','Calculus of One Variable I'],['MATH 3000','Bridge to Higher Mathematics']],{ctx:['Large lecture']}),
+  D('Psychology','psychology',['research proposals','APA writing','study design','literature reviews'],[['PSYC 1101','Introduction to General Psychology'],['PSYC 3510','Introduction to Research Design and Analysis'],['PSYC 3530','Advanced Research Design and Analysis']],{tools:['Elicit','NotebookLM'],ctx:['Large lecture']}),
+  D('History','history',['primary source analysis','historiography essays','archival research','argument from evidence'],[['HIST 2110','Survey of United States History'],['HIST 1112','Survey of World History since 1500'],['HIST 3000','Introduction to Historical Studies']],{ctx:['Writing-intensive']}),
+  D('Sociology','sociology',['survey design','reflective essays','coding qualitative data','reading responses'],[['SOCI 1101','Introductory Sociology'],['SOCI 3020','Social Research Methods']]),
+  D('Political Science','political science',['policy memos','debate preparation','research design','media analysis'],[['POLS 1101','American Government'],['POLS 2401','Global Issues'],['POLS 3800','Introduction to Political Research']],{ctx:['Large lecture']}),
+  D('Philosophy','philosophy',['argument mapping','ethics case studies','critical reading','reconstructing arguments'],[['PHIL 1010','Critical Thinking'],['PHIL 2030','Introduction to Ethics']],{bias:['ethics']}),
+  D('World Languages & Cultures','language learning',['conversation practice','translation exercises','composition drafts','cultural comparison'],[['SPAN 1002','Elementary Spanish II'],['SPAN 2001','Intermediate Spanish I'],['FREN 1002','Elementary French II']]),
+  D('Communication','communication',['speech outlines','news writing','audience analysis','fact-checking'],[['SCOM 1000','Human Communication'],['SCOM 1500','Public Speaking'],['JOUR 3010','Advanced Media Writing']]),
+  D('Applied Linguistics & ESL','linguistics',['corpus analysis','feedback on multilingual writing','language assessment','pronunciation practice'],[['AL 2021','Introduction to Linguistics'],['AL 3041','Second Language Acquisition']],{bias:['bias']}),
+  D('Neuroscience Institute','neuroscience',['journal clubs','figure interpretation','grant-style writing'],[['NEUR 3000','Principles of Neuroscience I'],['NEUR 3010','Neuroscience Laboratory']],{ctx:['Lab']}),
+  D('Physics & Astronomy','physics',['lab notebooks','conceptual questions','problem solving','simulation exercises'],[['PHYS 2211K','Principles of Physics I'],['ASTR 1010K','Astronomy of the Solar System']],{ctx:['Lab']}),
+  D('Geosciences','geosciences',['map interpretation','field reports','GIS exercises'],[['GEOG 1112','Introduction to Weather and Climate'],['GEOL 1121K','Introductory Geology I']],{ctx:['Lab']})]},
+ {id:'rcb',name:'J. Mack Robinson College of Business',ab:'Robinson',w:12,bias:['use','disc','privacy'],depts:[
+  D('School of Accountancy','accounting',['case write-ups','audit documentation','spreadsheet modelling'],[['ACCT 2101','Principles of Accounting I'],['ACCT 2102','Principles of Accounting II'],['ACCT 4210','Auditing']]),
+  D('Computer Information Systems','information systems',['systems analysis','SQL practice','process automation','prototype building'],[['CIS 2010','Introduction to Information Systems'],['CIS 3260','Introduction to Programming'],['CIS 3730','Database Management Systems']],{tools:['GitHub Copilot','Microsoft Copilot']}),
+  D('Marketing','marketing',['campaign briefs','customer personas','market research','copywriting'],[['MK 3010','Marketing Management'],['MK 4200','Marketing Research']],{bias:['create']}),
+  D('Finance','finance',['valuation exercises','financial statement analysis','investment memos'],[['FI 3300','Corporate Finance'],['FI 4000','Fundamentals of Valuation']]),
+  D('Managerial Sciences','management',['team projects','negotiation role-plays','business cases','reflection journals'],[['MGS 3400','Managing People in Organizations'],['BUSA 3000','Globalization and Business Practice'],['BUSA 4980','Strategic Management']],{ctx:['Capstone']}),
+  D('Institute for Insight','business analytics',['data cleaning','model interpretation','dashboard storytelling'],[['MSA 8010','Data Programming for Analytics'],['MSA 8150','Machine Learning for Analytics']],{ctx:['Graduate'],bias:['how']}),
+  D('Risk Management & Insurance','risk analysis',['risk assessments','regulatory briefs'],[['RMI 3500','Quantitative Risk Modeling']]),
+  D('Hospitality Administration','hospitality',['service recovery scenarios','event plans'],[['HADM 3010','Perspectives in the Hospitality Industry']])]},
+ {id:'cehd',name:'College of Education & Human Development',ab:'CEHD',w:10,bias:['reflect','bias','ethics'],depts:[
+  D('Early Childhood and Elementary Education','teacher preparation',['lesson planning','family communication','reading assessments'],[['ECE 3021','Child Development'],['ECE 3600','Curriculum and Assessment for Elementary Grades']]),
+  D('Middle and Secondary Education','teacher preparation',['unit plans','classroom AI policies','formative assessment'],[['EDCI 3200','Organization and Management of Classrooms'],['EDCI 4600','Practicum']],{ctx:['Clinical']}),
+  D('Learning Sciences','learning design',['instructional design projects','learning analytics','multimedia design'],[['LT 3210','Teaching, Learning and Technology Integration'],['LT 7100','Design of Performance and Instructional Systems'],['EPY 2050','Learning, Memory and Cognition in the Real World']],{bias:['how']}),
+  D('Counseling and Psychological Services','counseling',['case conceptualisation','session notes','ethical decision-making'],[['CPS 3200','Diversity and Human Relations'],['CPS 6410','Basic Counseling Skills']],{bias:['privacy'],ctx:['Graduate']}),
+  D('Kinesiology and Health','exercise science',['training plans','health behaviour projects','lab reports'],[['KH 2130','Introduction to Kinesiology and Health'],['KH 3650','Physiology of Exercise']]),
+  D('Educational Policy Studies','education policy',['policy analysis','position papers','research critiques'],[['EDUC 2110','Investigating Critical and Contemporary Issues in Education'],['EPRS 7900','Methods of Research in Education']]),
+  D('Communication Sciences and Disorders','speech-language pathology',['clinical documentation','treatment plans'],[['CSD 4320','Introduction to Language Disorders']],{ctx:['Clinical']})]},
+ {id:'ays',name:'Andrew Young School of Policy Studies',ab:'Andrew Young',w:7,bias:['eval','privacy','bias'],depts:[
+  D('Economics','economics',['data analysis','problem sets','economic writing','graph interpretation'],[['ECON 2105','Principles of Macroeconomics'],['ECON 2106','Principles of Microeconomics'],['ECON 3900','Macroeconomics']],{ctx:['Large lecture']}),
+  D('Public Management and Policy','public policy',['policy memos','program evaluation','stakeholder analysis'],[['PMAP 3311','Critical Policy Issues'],['PMAP 8010','Research Methods and Statistics for Public Administration']]),
+  D('Criminal Justice and Criminology','criminal justice',['case briefs','crime data analysis','ethics scenarios'],[['CRJU 1100','Introduction to Criminal Justice'],['CRJU 3020','Research Methods in Criminal Justice']]),
+  D('School of Social Work','social work',['case notes','community assessments','field reflections'],[['SW 3000','Introduction to Social Work'],['SW 4500','Field Education']],{ctx:['Clinical'],bias:['privacy']}),
+  D('Urban Studies Institute','urban studies',['neighbourhood studies','planning proposals'],[['URB 2100','Introduction to Urban Studies']])]},
+ {id:'lewis',name:'Byrdine F. Lewis College of Nursing and Health Professions',ab:'Lewis',w:7,bias:['privacy','eval','ethics'],depts:[
+  D('School of Nursing','nursing',['care plans','clinical reasoning','patient education materials','simulation debriefs'],[['NURS 2010','Health and Human Development across the Lifespan'],['NURS 3510','Caring for Adult Populations'],['NURS 4610','Senior Practicum']],{ctx:['Clinical']}),
+  D('Nutrition','nutrition',['diet analysis','counselling scripts','evidence summaries'],[['NUTR 3100','Nutrition and Health'],['NUTR 3500','Nutrition and Metabolism']]),
+  D('Physical Therapy','physical therapy',['treatment plans','clinical documentation'],[['PT 7100','Clinical Decision Making']],{ctx:['Clinical','Graduate']}),
+  D('Respiratory Therapy','respiratory care',['case studies','ventilator scenarios'],[['RT 3005','Clinical Cardiopulmonary Physiology']],{ctx:['Clinical']}),
+  D('Occupational Therapy','occupational therapy',['intervention plans','reflective practice'],[['OT 6000','Foundations of Occupational Therapy']],{ctx:['Clinical','Graduate']})]},
+ {id:'arts',name:'College of the Arts',ab:'Arts',w:6,bias:['create','ethics','bias'],depts:[
+  D('Ernest G. Welch School of Art & Design','art and design',['design critiques','concept development','visual research','portfolio statements'],[['ART 1020','Two-Dimensional Design'],['GRD 3000','Introduction to Graphic Design'],['AH 1700','Survey of Art I']],{tools:['Adobe Firefly'],ctx:['Studio']}),
+  D('School of Music','music',['composition sketches','practice journals','programme notes'],[['MUS 1430','Theory I'],['MUS 3010','Basic Conducting']],{ctx:['Studio']}),
+  D('School of Film, Media & Theatre','film and media',['screenwriting','storyboarding','film analysis','production planning'],[['FLME 1010','Film Aesthetics and Analysis'],['FLME 2700','History of the Motion Picture'],['THEA 2040','Introduction to the Theatre']],{tools:['Adobe Firefly']}),
+  D('Creative Media Industries Institute','creative media',['game prototypes','virtual production','media entrepreneurship'],[['CMIS 2100','Introduction to Creative Media Industries'],['CMIS 4910','Special Topics in Game Design']],{tools:['Adobe Firefly'],ctx:['Studio']})]},
+ {id:'law',name:'College of Law',ab:'Law',w:3,bias:['ethics','eval','privacy'],depts:[
+  D('Lawyering Foundations','legal writing',['legal memos','case briefs','citation checking'],[['LAW 5070','Lawyering: Foundations I'],['LAW 5071','Lawyering: Foundations II']],{ctx:['Graduate','Writing-intensive']}),
+  D('Legal Analytics & Innovation Initiative','legal technology',['contract review','legal research','document automation'],[['LAW 7675','Legal Analytics']],{ctx:['Graduate'],bias:['how']})]},
+ {id:'sph',name:'School of Public Health',ab:'Public Health',w:3,bias:['eval','bias','privacy'],depts:[
+  D('Population Health Sciences','epidemiology',['outbreak investigations','study critiques','biostatistics labs'],[['PHPH 7011','Epidemiology for Public Health'],['PHPH 7017','Fundamentals of Biostatistics']],{ctx:['Graduate']}),
+  D('Health Policy & Behavioral Sciences','health promotion',['health communication campaigns','programme plans'],[['PH 3000','Introduction to Public Health'],['PHPB 7160','Introduction to the Health Care System']])]},
+ {id:'pc',name:'Perimeter College',ab:'Perimeter',w:16,bias:['use','ethics','reflect'],depts:[
+  D('English','writing',['paragraph development','peer review','source evaluation','revision'],[['ENGL 1101','English Composition I'],['ENGL 1102','English Composition II'],['ENGL 2110','World Literature']],{ctx:['Writing-intensive','First-year','Online asynchronous']}),
+  D('Mathematics, Computer Science & Engineering','mathematics',['worked solutions','study guides','error analysis','intro programming'],[['MATH 1111','College Algebra'],['MATH 1401','Elementary Statistics'],['CSC 1301','Principles of Computer Science I']],{ctx:['First-year','Online asynchronous']}),
+  D('Life & Earth Sciences','the life sciences',['lab reports','concept maps','study strategies'],[['BIOL 1103K','Introductory Biology I'],['GEOL 1121K','Introductory Geology I']],{ctx:['Lab','First-year']}),
+  D('Physical Sciences','chemistry',['problem sets','lab write-ups'],[['CHEM 1211K','Principles of Chemistry I'],['PHYS 2211K','Principles of Physics I']],{ctx:['Lab']}),
+  D('History, Political Science & Philosophy','history',['primary source analysis','discussion posts','argument from evidence'],[['HIST 2110','Survey of United States History'],['POLS 1101','American Government'],['PHIL 1010','Critical Thinking']],{ctx:['Online asynchronous','First-year']}),
+  D('Social Sciences','psychology',['reading responses','reflective essays','research summaries'],[['PSYC 1101','Introduction to General Psychology'],['SOCI 1101','Introductory Sociology']],{ctx:['Online asynchronous']}),
+  D('Business','business',['business plans','spreadsheet practice','presentations'],[['BUSA 1105','Business, Value and You'],['ACCT 2101','Principles of Accounting I'],['ECON 2105','Principles of Macroeconomics']]),
+  D('Communication, Fine Arts & World Languages','communication',['speech outlines','conversation practice','creative projects'],[['SCOM 1500','Public Speaking'],['SPAN 1002','Elementary Spanish II']])]},
+ {id:'hon',name:'Honors College',ab:'Honors',w:2,bias:['reflect','ethics'],depts:[
+  D('Honors Seminars','interdisciplinary inquiry',['seminar discussions','research proposals','thesis planning'],[['HON 1000','Honors Freshman Seminar'],['HON 3260','Honors Interdisciplinary Seminar'],['HON 4870','Honors Thesis: Research']],{ctx:['Seminar','First-year']})]},
+ {id:'ibms',name:'Institute for Biomedical Sciences',ab:'Biomedical',w:1,bias:['eval','privacy'],depts:[
+  D('Biomedical Science','biomedical research',['manuscript drafting','grant aims','data analysis'],[['BMSC 8000','Foundations of Biomedical Science']],{ctx:['Graduate','Lab'],tools:['Elicit']})]},
+ {id:'lib',name:'University Library',ab:'Library',w:4,bias:['eval','privacy','ethics'],depts:[
+  D('Instruction & Outreach','information literacy',['source evaluation','citation practice','search strategy'],[],{alt:'library instruction sessions',tools:['Perplexity','Elicit','NotebookLM']}),
+  D('Research Data Services','research data',['data management plans','text analysis','reproducible workflows'],[],{alt:'data workshops',bias:['how']})]},
+ {id:'cetloe',name:'CETLOE',ab:'CETLOE',w:6,bias:['use','reflect','ethics'],depts:[
+  D('Faculty Development','teaching development',['assignment redesign','syllabus statements','feedback practices','course policies'],[],{alt:'faculty workshops',ctx:['Assessment redesign','Syllabus policy']}),
+  D('Learning Design','online course design',['iCollege modules','rubric design','accessible materials'],[],{alt:'course design consultations',ctx:['Online asynchronous']})]}];
+COLLEGES.forEach(c=>c.depts.forEach(d=>{d.college=c.id;d.key=c.id+'/'+d.n}));
+const COL=Object.fromEntries(COLLEGES.map(c=>[c.id,c]));
+const DEPTS=COLLEGES.flatMap(c=>c.depts);
+const DEPT=Object.fromEntries(DEPTS.map(d=>[d.key,d]));
+const COURSE={};DEPTS.forEach(d=>d.courses.forEach(([c,n])=>COURSE[c]=n));
+
+/* ---------- invented people and item templates ---------- */
+const FIRST='Amara,Ben,Carmen,Darius,Elena,Farid,Grace,Hassan,Imani,Jonah,Keisha,Liam,Mei,Nadia,Omar,Priya,Quinn,Rosa,Samir,Tessa,Uma,Victor,Wendy,Xavier,Yara,Zane,Alicia,Bruno,Chloe,Devon,Esther,Felix,Gabriela,Hugo,Ingrid,Jamal,Kira,Lucas,Monique,Noel,Opal,Pedro,Renee,Soren,Talia,Ulises,Vera,Wyatt'.split(',');
+const LAST='Abernathy,Baptiste,Calloway,Delacroix,Eastman,Fontaine,Greenlee,Hargrove,Iverson,Jaramillo,Kowalczyk,Lindqvist,Mbeki,Nakamura,Okonkwo,Pemberton,Quarles,Rasmussen,Solano,Thackeray,Underhill,Valdivia,Whitlock,Yamada,Zielinski,Ashworth,Bellamy,Cardenas,Dunmore,Ekström,Farrow,Galloway,Holloway,Ishikawa,Jessup,Kessler,Lockhart,Marchetti,Nwosu,Oyelaran,Prescott,Redfern,Stanhope,Trevino,Vasquez,Winslow'.split(',');
+const ROLES=['Professor','Associate Professor','Assistant Professor','Senior Lecturer','Lecturer','Clinical Assistant Professor','Principal Senior Lecturer'];
+const T=(t,comps,ctx)=>({t,comps,ctx:ctx||[]});
+const TPL={
+ story:[
+  T('What happened when my {course} students used {tool} for {topic}',['use','reflect']),
+  T('I banned AI in {course}. Here is what I would do differently',['ethics','reflect'],['Syllabus policy']),
+  T('Students caught {tool} getting {topic} wrong, and learned more for it',['eval']),
+  T('From suspicion to syllabus statement: one semester in {course}',['ethics'],['Syllabus policy']),
+  T('My first AI-assisted {topic} unit in {course}',['use','disc']),
+  T('When {tool} flattened student voice in {topic}',['bias','create']),
+  T('A conversation about {tool} that changed how I teach {topic}',['reflect','disc']),
+  T('What my students already knew about AI, and what they did not',['how','reflect']),
+  T('Two sections, two AI policies: comparing outcomes in {course}',['ethics','eval'],['Assessment redesign']),
+  T('A student asked whether {tool} keeps their data. I did not know',['privacy']),
+  T('Why I stopped using AI detectors in {course}',['ethics','bias'],['Syllabus policy']),
+  T('Teaching {topic} when every student has {tool}',['disc','use'])],
+ practice:[
+  T('Critique the bot: students grade {tool} on {topic}',['eval']),
+  T('AI use disclosure statement for {course} assignments',['ethics'],['Syllabus policy']),
+  T('Process portfolio for {topic} with an AI log',['reflect','ethics'],['Assessment redesign']),
+  T('Prompt-and-revise workshop for {topic}',['use']),
+  T('Oral check-in paired with AI-allowed {topic}',['ethics','eval'],['Assessment redesign']),
+  T('Traffic-light AI policy for {course}',['ethics'],['Syllabus policy']),
+  T('{tool} as a practice partner for {topic}',['use','disc']),
+  T('Bias audit: testing {tool} on {topic}',['bias','eval']),
+  T('Explain-it-back: how does {tool} produce an answer about {topic}?',['how']),
+  T('Compare three tools on the same {topic} task',['eval','use']),
+  T('What not to paste: a privacy checklist for {topic}',['privacy']),
+  T('AI-free baseline, then AI-assisted redo of {topic}',['reflect','eval'],['Assessment redesign']),
+  T('Student-written AI guidelines for {course}',['ethics','reflect'],['Syllabus policy']),
+  T('Co-creating {topic} with {tool}, with attribution',['create','ethics'])],
+ resource:[
+  T('Syllabus statement template: {dept}',['ethics'],['Syllabus policy']),
+  T('Rubric: evaluating AI-assisted {topic}',['eval'],['Assessment redesign']),
+  T('Slide deck: introducing {tool} to {course} students',['use','how']),
+  T('Reading list: AI and {field}',['disc']),
+  T('iCollege module: AI literacy basics for {course}',['how','use'],['Online asynchronous']),
+  T('Handout: citing and disclosing AI in {topic}',['ethics']),
+  T('Prompt library for {topic}',['use']),
+  T('One-page guide: student data and {tool}',['privacy']),
+  T('Assignment sheet: AI-assisted {topic} with reflection',['reflect','create']),
+  T('Short video: where {tool} goes wrong in {field}',['eval','bias']),
+  T('Discussion questions: who is left out when AI writes about {field}?',['bias']),
+  T('Lesson plan: one class session on {topic} with {tool}',['use','disc']),
+  T('Case study: an AI dilemma in {field}',['ethics','disc']),
+  T('Question bank: checking AI answers about {topic}',['eval'],['Assessment redesign']),
+  T('Template: an AI use log for {topic}',['reflect','ethics'])],
+ event:[
+  T('Brown bag: AI in {dept}',['disc']),
+  T('Workshop: redesigning {topic} assessments',['eval'],['Assessment redesign']),
+  T('Faculty learning community: AI literacy in {collegeab}',['reflect']),
+  T('Panel: students talk about AI in {course}',['reflect','ethics']),
+  T('Showcase: AI teaching experiments from {collegeab}',['disc','use']),
+  T('Hands-on session: getting started with {tool}',['use','how']),
+  T('Reading group: bias, equity and AI in {field}',['bias']),
+  T('Roundtable: writing an AI policy for {dept}',['ethics'],['Syllabus policy']),
+  T('Clinic: bring an assignment, leave with an AI plan',['use'],['Assessment redesign'])]};
+const SUM={
+ story:['{name} describes a semester of trial and error with {topic} in {courselabel}, including what students said afterwards.','A candid account from {dept}: what worked, what backfired, and the one change {name} would keep.','After {n} students raised the same question, {name} rebuilt a unit on {topic}. This is the before and after.','A short reflection on trust, {topic} and what students actually did with AI in {courselabel}.'],
+ practice:['A {m}-minute activity for {courselabel}. Students work on {topic}, then compare their judgement with the tool\'s.','Step-by-step instructions, timing and a student handout. Tried with {n} students in {dept}.','A reusable routine for {topic} that makes AI use visible and gradable. Adapts to most class sizes.','Low-preparation practice from {name}: one prompt, one worksheet, and a debrief on {topic}.'],
+ resource:['Ready to copy and adapt. Written for {dept} and shared by {name}.','A downloadable file used in {courselabel}; includes notes on how students responded.','Compiled by {name} for colleagues in {dept}. Last revised after feedback from {n} instructors.','Short, plain-language material on {topic} that students can read in ten minutes.'],
+ event:['Hosted by {dept}. {n} colleagues attended; notes and slides are attached.','An informal session led by {name} on {topic}. Open to all faculty and graduate instructors.','Part of a recurring series. This meeting focused on {topic} in {field}.','A working session: participants left with a draft they could use the following week.']};
+const LINKREL={story:'Tells the story of',practice:'Builds on',resource:'Supports',event:'Featured'};
+
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+let ITEMS=[],BYID={};
+function generate(){
+  const R=mulberry32(20261204);
+  const pick=a=>a[Math.floor(R()*a.length)];
+  const wpick=(a,w)=>{let s=w.reduce((x,y)=>x+y,0)*R();for(let i=0;i<a.length;i++){s-=w[i];if(s<=0)return a[i]}return a[a.length-1]};
+  const uniq=a=>[...new Set(a)];
+  const d1=NOW,d0=NOW-28*30.4*DAY;
+  // people
+  const people=[],names=new Set();
+  const mkPerson=(col,dept)=>{
+    let name;do{name=pick(FIRST)+' '+pick(LAST)}while(names.has(name));names.add(name);
+    const role=col.id==='lib'?pick(['Instruction Librarian','Research Data Librarian','Subject Librarian']):col.id==='cetloe'?pick(['Learning Designer','Faculty Developer','Learning Technologist']):pick(ROLES);
+    const p={id:'p'+people.length,type:'person',title:name,role,college:col.id,dept:dept.key,course:null,comps:[],tcomps:[],areas:[],tools:[],ctx:[],links:[],endorse:0,date:d0+R()*(d1-d0),weight:1+R()*R()*9,n:0,j1:R()*2-1,j2:R()*2-1};
+    people.push(p);return p;
+  };
+  for(let i=0;i<112;i++){const col=wpick(COLLEGES,COLLEGES.map(c=>c.w+2));mkPerson(col,pick(col.depts))}
+  DEPTS.forEach(d=>{if(!people.some(p=>p.dept===d.key))mkPerson(COL[d.college],d)});
+  const counts={story:185,practice:205,resource:150,event:80},titles=new Set(),items=[];
+  let k=0;
+  const make=(type,p,force)=>{
+    force=force||{};
+    const dept=DEPT[p.dept],col=COL[p.college];
+    const tpls=force.tpl?[force.tpl]:force.comp?TPL[type].filter(t=>t.comps.includes(force.comp)):TPL[type];
+    let title,tpl,course,tool,topic,tries=0;
+    do{
+      tpl=pick(tpls);course=force.course||(dept.courses.length?pick(dept.courses)[0]:null);topic=pick(dept.topics);
+      tool=force.tool||(dept.tools&&R()<.55?pick(dept.tools):wpick(TOOLS,TOOLW));
+      title=tpl.t.replace('{course}',course||dept.alt||'my courses').replace('{tool}',tool).replace('{topic}',topic).replace('{dept}',dept.n).replace('{field}',dept.field).replace('{collegeab}',col.ab);
+    }while(titles.has(title)&&++tries<8);
+    if(titles.has(title))title+=' ('+p.title.split(' ')[1]+(titles.has(title+' ('+p.title.split(' ')[1]+')')?', '+(k+1):'')+')';
+    titles.add(title);
+    const usesTool=tpl.t.includes('{tool}'),usesCourse=tpl.t.includes('{course}');
+    const bias=(dept.bias||[]).concat(col.bias);
+    let comps=tpl.comps.slice();if(R()<.6)comps.push(pick(bias));if(R()<.2)comps.push(pick(COMPS).id);comps=uniq(comps).slice(0,3);
+    let ctx=tpl.ctx.slice();if(force.ctx)ctx.unshift(force.ctx);if(dept.ctx&&R()<.7)ctx.push(pick(dept.ctx));if(R()<.25)ctx.push(pick(CTXS));ctx=uniq(ctx).slice(0,3);
+    const tools=usesTool||force.tool?[tool]:(R()<.4?[tool]:[]);if(tools.length&&R()<.2)tools.push(wpick(TOOLS,TOOLW));
+    const cr=force.course||(usesCourse?course:(R()<.5?course:null));
+    const summary=pick(SUM[type]).replace('{name}',p.title).replace('{topic}',topic).replace('{courselabel}',cr||dept.alt||'their courses').replace('{dept}',dept.n).replace('{field}',dept.field).replace('{n}',8+Math.floor(R()*140)).replace('{m}',pick([15,20,30,45,50]));
+    const q=R();
+    const it={id:'i'+(k++),type,title,summary,contributor:p.id,college:p.college,dept:p.dept,course:cr,comps,areas:areasFor(title,force.area),tools:uniq(tools),ctx,links:[],endorse:Math.floor(R()*R()*R()*64),date:d0+Math.pow(q,.8)*(d1-d0),j1:R()*2-1,j2:R()*2-1};
+    it.updated=R()<.55?it.date:it.date+R()*(d1-it.date);
+    if(type==='event'){it.eventDate=it.date+(5+R()*40)*DAY;const fm=wpick(['person','online','hybrid'],[5,3,2]);
+      it.ev={aud:wpick(AUD.map(a=>a[0]),[12,22,44,16,6]),reg:R()<.58?'required':'none',full:R()<.14,format:fm,place:fm==='online'?pick(['Microsoft Teams','Webex']):pick(PLACES),time:pick(TIMES),seats:pick([20,25,30,40,60,100])};
+      it.url='https://example.edu/events/'+it.id}
+    if(type==='resource')it.rkind=rkindFor(title);
+    it.tcomps=tcompsFor(it);items.push(it);
+    p.n++;
+  };
+  for(const type in counts)for(let i=0;i<counts[type];i++){
+    let pool=people;
+    if(type==='event'&&R()<.35)pool=people.filter(p=>p.college==='cetloe'||p.college==='lib');
+    make(type,wpick(pool,pool.map(x=>x.weight)));
+  }
+  // no empty categories: every department has each item type, each of its courses, and each competency
+  const kinds=Object.keys(TPL),someone=d=>pick(people.filter(p=>p.dept===d.key));
+  DEPTS.forEach(d=>{
+    const mine=()=>items.filter(i=>i.dept===d.key);
+    kinds.forEach(t=>{if(!mine().some(i=>i.type===t))make(t,someone(d))});
+    d.courses.forEach(c=>{if(!mine().some(i=>i.course===c[0]))make(pick(kinds),someone(d),{course:c[0]})});
+    COMPS.forEach(c=>{if(!mine().some(i=>i.comps.includes(c.id)))make(pick(kinds.filter(t=>TPL[t].some(x=>x.comps.includes(c.id)))),someone(d),{comp:c.id})});
+  });
+  // every college has every focus area
+  COLLEGES.forEach(c=>AREAS.forEach(a=>{
+    if(items.some(i=>i.college===c.id&&i.areas.includes(a.id)))return;
+    const f=AREAFILL[a.id];make(f[0],someone(pick(c.depts)),{tpl:T(f[1],f[2]),area:a.id});
+  }));
+  TOOLS.forEach(t=>{if(!items.some(i=>i.tools.includes(t)))make('practice',pick(people),{tool:t})});
+  CTXS.forEach(c=>{if(!items.some(i=>i.ctx.includes(c)))make('practice',pick(people),{ctx:c})});
+  // a batch of events that have not happened yet
+  {const evs=items.filter(i=>i.type==='event');for(let n=0;n<18;n++){const e=pick(evs);e.date=NOW-R()*20*DAY;e.updated=e.date;e.eventDate=Math.floor((NOW+(2+R()*55)*DAY)/DAY)*DAY+15*36e5}}
+  const BYID_P=Object.fromEntries(people.map(p=>[p.id,p]));
+  // explicit links
+  items.forEach(it=>{
+    if(R()>.38)return;
+    const c=items.filter(o=>o!==it&&o.date<it.date&&(o.dept===it.dept||o.comps[0]===it.comps[0])&&o.type!==it.type);
+    if(c.length){const o=pick(c);it.links.push({to:o.id,rel:LINKREL[it.type]})}
+  });
+  // people profiles from contributions
+  const top=(arr,n)=>{const m={};arr.forEach(x=>m[x]=(m[x]||0)+1);return Object.keys(m).sort((a,b)=>m[b]-m[a]).slice(0,n)};
+  people.forEach(p=>{
+    const mine=items.filter(i=>i.contributor===p.id),col=COL[p.college];
+    p.comps=mine.length?top(mine.flatMap(i=>i.comps),3):col.bias.slice(0,2);
+    p.areas=mine.length?top(mine.flatMap(i=>i.areas),3):areasFor(DEPT[p.dept].topics.join(' '));p.tcomps=mine.length?top(mine.flatMap(i=>i.tcomps),3):['grow'];p.updated=mine.length?Math.max(...mine.map(i=>i.updated)):p.date;p.tools=top(mine.flatMap(i=>i.tools),2);p.ctx=top(mine.flatMap(i=>i.ctx),2);
+    p.endorse=mine.reduce((s,i)=>s+i.endorse,0)>>2;
+    if(mine.length)p.date=Math.min(...mine.map(i=>i.date));
+    p.summary=p.role+', '+DEPT[p.dept].n+'. '+(mine.length?'Has shared '+mine.length+' item'+(mine.length>1?'s':'')+'. Ask about '+p.comps.map(c=>(COMP[c].n[0].toLowerCase()+COMP[c].n.slice(1))).join('; ')+'.':'Interested in '+p.comps.map(c=>(COMP[c].n[0].toLowerCase()+COMP[c].n.slice(1))).join(' and ')+'; nothing shared yet.');
+  });
+  // sample discussion threads and attached files (own random stream, so the rest of the data is unchanged)
+  const R2=mulberry32(77),p2=a=>a[Math.floor(R2()*a.length)];
+  items.forEach(it=>{
+    it.thread=[];it.files=[];
+    const author=BYID_P[it.contributor];
+    if(R2()<.5){
+      const n=1+Math.floor(R2()*R2()*5);let t=it.date;
+      for(let j=0;j<n;j++){
+        t+=R2()*(NOW-t)*.6;
+        if(j&&R2()<.35)it.thread.push({by:author.title,text:p2(TALKBACK),date:t,author:true});
+        else it.thread.push({by:p2(people).title,text:p2(TALK),date:t});
+      }
+    }
+    const pf=it.type==='resource'?.9:it.type==='practice'?.45:it.type==='event'?.4:.12;
+    if(R2()<pf){
+      const names=(FILEFOR[it.rkind||it.type]||[]).slice(0,R2()<.35?2:1);
+      names.forEach(nm=>it.files.push({name:nm,size:/mp4$/.test(nm)?(30+R2()*90)*1e6:/zip$/.test(nm)?(1+R2()*14)*1e6:4e4+R2()*R2()*6e6,by:author.title,date:it.updated,sample:true}));
+    }
+  });
+  ITEMS=people.concat(items);
+}
+
+/* ---------- connections ---------- */
+function hasLink(a,b){return a.links.some(l=>l.to===b.id)||b.links.some(l=>l.to===a.id)}
+function score(a,b){
+  let s=0;
+  if(a.type==='person'||b.type==='person'){
+    const p=a.type==='person'?a:b,o=p===a?b:a;
+    if(o.type!=='person'&&o.contributor===p.id)s+=6;
+  }else if(a.contributor&&a.contributor===b.contributor)s+=4;
+  if(a.course&&a.course===b.course)s+=4;
+  if(a.dept===b.dept)s+=2;else if(a.college===b.college)s+=1;
+  for(const c of a.comps)if(b.comps.includes(c))s+=2;
+  for(const c of a.tcomps)if(b.tcomps.includes(c))s+=1;
+  for(const c of a.areas)if(b.areas.includes(c))s+=1.5;
+  for(const c of a.ctx)if(b.ctx.includes(c))s+=1.5;
+  for(const c of a.tools)if(b.tools.includes(c))s+=1;
+  if(a.rkind&&a.rkind===b.rkind)s+=1;
+  if(hasLink(a,b))s+=5;
+  return s;
+}
+function reasons(a,b){
+  const r=[];
+  if(hasLink(a,b))r.push('Linked directly');
+  if(a.type==='person'||b.type==='person'){
+    const p=a.type==='person'?a:b,o=p===a?b:a;
+    if(o.type!=='person'&&o.contributor===p.id)r.push('Shared by '+p.title);
+  }else if(a.contributor&&a.contributor===b.contributor)r.push('Same contributor');
+  if(a.course&&a.course===b.course)r.push('Same course: '+a.course);
+  if(a.dept===b.dept)r.push('Same department');else if(a.college===b.college)r.push('Same college');
+  a.comps.forEach(c=>{if(b.comps.includes(c))r.push('Both build: '+COMP[c].s)});
+  a.areas.forEach(c=>{if(b.areas.includes(c))r.push('Both involve: '+AREA[c].s)});
+  a.tcomps.forEach(c=>{if(b.tcomps.includes(c))r.push('Both practise: '+TCOMP[c].s)});
+  a.ctx.forEach(c=>{if(b.ctx.includes(c))r.push('Both: '+c)});
+  a.tools.forEach(c=>{if(b.tools.includes(c))r.push('Both use '+c)});
+  if(a.rkind&&a.rkind===b.rkind)r.push('Both: '+RKIND[a.rkind].n);
+  return r;
+}
+const CONNECTED=7;
+function computeDegrees(){
+  ITEMS.forEach(i=>i.degree=0);
+  for(let i=0;i<ITEMS.length;i++)for(let j=i+1;j<ITEMS.length;j++)if(score(ITEMS[i],ITEMS[j])>=CONNECTED){ITEMS[i].degree++;ITEMS[j].degree++}
+}
+
+/* ---------- state, likes, freshness ---------- */
+const S={seeds:[],results:[],fresh:new Set(),sel:null,stage:'find',view:'explore',q:'',fType:'',fCollege:'',fDept:'',fComp:'',fTcomp:'',fArea:'',fTool:'',fRkind:'',dtab:'about',fsort:'best',sort:'best',show:'all',hidden:new Set(),trip:null,asOf:-1,build:null,me:'faculty',fade:true,covType:'',covCollege:'',covBy:'comp',covAsOf:-1,lquick:'',lsort:{k:'updated',dir:-1},lmax:150,trBy:'type',trMode:'added'};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let COLLS=store.get('ailit-collections',{});
+const LIKED=new Set(store.get('ailit-likes',[])),TOUCH=store.get('ailit-touch',{}),UC=store.get('ailit-comments',{}),UF=store.get('ailit-files',{});
+let HOT=20;
+const CCOLORS=['#E11D48','#2563EB','#D97706','#059669','#7C3AED','#0891B2'];
+const saveColls=()=>store.set('ailit-collections',COLLS);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtDate=d=>new Date(d).toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
+const fmtDay=d=>new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:new Date(d).getUTCFullYear()===new Date(NOW).getUTCFullYear()?undefined:'numeric',timeZone:'UTC'});
+const person=it=>it.contributor?BYID[it.contributor]:null;
+const who=it=>person(it)?person(it).title:it.by||'';
+const where=it=>[DEPT[it.dept]?DEPT[it.dept].n:'',it.course].filter(Boolean).join(' · ');
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)}
+
+const ATT={yes:'Yes',maybe:'Maybe',past:'Past'};
+const isUpcoming=it=>it.type==='event'&&it.eventDate&&it.eventDate>=NOW-DAY/2;
+const regBy=it=>it.eventDate-2*DAY;
+const regText=it=>!it.ev?'':it.ev.reg!=='required'?'Not required':!isUpcoming(it)?'Was required':it.ev.full?'Required: full, waitlist only':regBy(it)<NOW?'Closed '+fmtDay(regBy(it)):'Required by '+fmtDay(regBy(it));
+/* Can the person browsing (S.me) attend? yes / maybe / past. Never a flat no: the host may make room. */
+function attend(it){
+  const e=it.ev;if(!e)return null;
+  if(!isUpcoming(it))return{k:'past',t:'This event has passed'};
+  const ask=' Ask the host.';
+  if(e.aud==='invite')return{k:'maybe',t:'By invitation.'+ask};
+  if(e.aud==='faculty'&&S.me!=='faculty')return{k:'maybe',t:'Intended for GSU faculty.'+ask};
+  if(e.aud==='gsu'&&S.me==='public')return{k:'maybe',t:'Intended for GSU faculty, staff and students.'+ask};
+  if(e.aud==='unit')return{k:'maybe',t:'Intended for '+DEPT[it.dept].n+' or '+COL[it.college].ab+'.'+ask};
+  if(e.reg==='required'&&e.full)return{k:'maybe',t:'Full: you can join the waitlist'};
+  if(e.reg==='required'&&regBy(it)<NOW)return{k:'maybe',t:'Registration closed '+fmtDay(regBy(it))+'.'+ask};
+  return{k:'yes',t:e.reg==='required'?'You can attend: register by '+fmtDay(regBy(it)):'You can attend: no registration needed'};
+}
+const canAttend=it=>{const a=attend(it);return!!a&&a.k==='yes'};
+/* Use: one number for how much an item has helped people. A like counts 1, a download 1/4, a view 1/40. */
+const use=it=>it.endorse+(it.downloads||0)/4+(it.views||0)/40;
+const MYV=store.get('ailit-views',{}),MYD=store.get('ailit-dl',{}),SEEN=new Set();
+function countView(id){const it=BYID[id];if(!it||it.type==='person'||SEEN.has(id))return;SEEN.add(id);it.views=(it.views||0)+1;MYV[id]=(MYV[id]||0)+1;store.set('ailit-views',MYV)}
+function countDl(id){const it=BYID[id];if(!it)return;it.downloads=(it.downloads||0)+1;MYD[id]=(MYD[id]||0)+1;store.set('ailit-dl',MYD)}
+const usage=it=>(it.views||0).toLocaleString()+' view'+(it.views===1?'':'s')+(it.downloads?' · '+it.downloads.toLocaleString()+' download'+(it.downloads===1?'':'s'):'');
+const isHot=it=>it.type!=='person'&&use(it)>=HOT;
+/* Freshness runs from 1 (current) down to 0.12. It halves every nine months since the last update; likes, downloads and views hold it up. */
+function fresh(it){
+  if(it.type==='person'||isUpcoming(it))return 1;
+  const ref=it.type==='event'&&it.eventDate?Math.max(it.updated,it.eventDate):it.updated;
+  const months=Math.max(0,NOW-ref)/(30.4*DAY);
+  return Math.max(.12,Math.min(1,Math.pow(.5,months/9)+.6*Math.min(1,use(it)/20)));
+}
+const isFading=it=>it.type!=='person'&&fresh(it)<.4;
+const prot=it=>!it.tools.length?'':it.tools.every(t=>PROTECTED.includes(t))?'yes':it.tools.some(t=>PROTECTED.includes(t))?'mixed':'no';
+const rank=it=>Math.sqrt(1+use(it))*fresh(it);
+
+const FACETS={
+ type:{n:'Item type',cols:TYPES.slice(0,4).map(t=>({id:t[0],n:t[1],s:t[1]})),get:i=>[i.type],f:'fType'},
+ comp:{n:'Learning competencies',cols:COMPS,get:i=>i.comps,f:'fComp'},
+ tcomp:{n:'Teaching competencies',cols:TCOMPS,get:i=>i.tcomps,f:'fTcomp'},
+ area:{n:'Focus areas',cols:AREAS,get:i=>i.areas,f:'fArea'},
+ tool:{n:'Tools',cols:TOOLS.map(t=>({id:t,n:t+(PROTECTED.includes(t)?' (protected)':''),s:t})),get:i=>i.tools,f:'fTool'},
+ rkind:{n:'Resource types',cols:RKINDS,get:i=>i.rkind?[i.rkind]:[],f:'fRkind'},
+ college:{n:'Colleges and units',cols:COLLEGES.map(c=>({id:c.id,n:c.name,s:c.ab})),get:i=>[i.college],f:'fCollege'}};
+function clearFilters(){['q','fType','fCollege','fDept','fComp','fTcomp','fArea','fTool','fRkind'].forEach(k=>S[k]='')}
+const anyFilter=()=>['q','fType','fCollege','fDept','fComp','fTcomp','fArea','fTool','fRkind'].some(k=>S[k]);
+function hay(i){return i.hay||(i.hay=(i.title+' '+i.summary+' '+(i.course||'')+' '+(COURSE[i.course]||'')+' '+DEPT[i.dept].n+' '+COL[i.college].name+' '+i.tools.join(' ')+' '+i.ctx.join(' ')+' '+i.areas.map(a=>AREA[a].n).join(' ')+' '+i.tcomps.map(a=>TCOMP[a].n).join(' ')+' '+who(i)+(i.rkind?' '+RKIND[i.rkind].n:'')+(i.ev?' '+AUDN[i.ev.aud][1]+' '+FORMATS[i.ev.format]+' '+i.ev.place+(i.ev.reg==='required'?' registration required':' no registration'):'')).toLowerCase())}
+function matches(i){
+  if(S.fType&&i.type!==S.fType)return false;
+  if(S.fCollege&&i.college!==S.fCollege)return false;
+  if(S.fDept&&i.dept!==S.fDept)return false;
+  if(S.fComp&&!i.comps.includes(S.fComp))return false;
+  if(S.fTcomp&&!i.tcomps.includes(S.fTcomp))return false;
+  if(S.fArea&&!i.areas.includes(S.fArea))return false;
+  if(S.fRkind&&i.rkind!==S.fRkind)return false;
+  if(S.fTool&&!(S.fTool==='__prot'?i.tools.some(t=>PROTECTED.includes(t)):i.tools.includes(S.fTool)))return false;
+  const q=S.q.trim().toLowerCase();
+  if(q)for(const w of q.split(/\s+/))if(!hay(i).includes(w))return false;
+  return true;
+}
+const opt=(v,label,cur)=>'<option value="'+esc(v)+'"'+(cur===v?' selected':'')+'>'+esc(label)+'</option>';
+const sel=(f,all,opts)=>'<select data-f="'+f+'" aria-label="'+esc(all)+'">'+opt('',all,S[f])+opts.map(o=>opt(o[0],o[1],S[f])).join('')+'</select>';
+function filterBar(){
+  return '<input type="search" data-f="q" placeholder="Search stories, practices, people, courses…" value="'+esc(S.q)+'">'+
+    sel('fType','All types',TYPES)+sel('fCollege','All colleges and units',COLLEGES.map(c=>[c.id,c.name]))+
+    sel('fComp','All learning competencies',COMPS.map(c=>[c.id,c.n]))+sel('fTcomp','All teaching competencies',TCOMPS.map(c=>[c.id,c.n]))+
+    sel('fArea','All focus areas',AREAS.map(c=>[c.id,c.n]))+sel('fTool','All tools',[['__prot','Enterprise-protected tools only']].concat(TOOLS.map(t=>[t,t+(PROTECTED.includes(t)?' · protected':'')])))+sel('fRkind','All resource types',RKINDS.map(c=>[c.id,c.n]));
+}
+
+function seedScore(c){let s=0;for(const id of S.seeds)s+=score(BYID[id],c);return s}
+function candidates(){
+  const have=new Set(S.seeds.concat(S.results));
+  if(!S.seeds.length&&S.build)return ITEMS.filter(i=>!have.has(i.id)&&buildMatch(S.build,i)).map(i=>[rank(i),i]).sort((a,b)=>b[0]-a[0]);
+  return ITEMS.filter(i=>!have.has(i.id)).map(i=>[seedScore(i),i]).filter(x=>x[0]>0).map(x=>[x[0]*(S.fade?.35+.65*fresh(x[1]):1),x[1]]).map(x=>[x[0]*(1+.15*Math.min(1,use(x[1])/20)),x[1]]).sort((a,b)=>b[0]-a[0]||use(b[1])-use(a[1]));
+}
+function grow(n,quiet){
+  if(!S.seeds.length&&!S.build)return 0;
+  const add=candidates().slice(0,n||10).map(x=>x[1].id);
+  S.fresh=new Set(add);S.results.push(...add);
+  if(!quiet)toast(add.length?'Added '+add.length+(S.seeds.length?' connected items':' more matching items'):S.seeds.length?'Nothing more is connected to these seeds':'Nothing more matches this map');
+  return add.length;
+}
+const anyOf=(want,have)=>!want.length||want.some(w=>have.includes(w));
+function buildMatch(c,i){
+  return anyOf(c.types,[i.type])&&anyOf(c.rkinds,i.rkind?[i.rkind]:[])&&anyOf(c.colleges,[i.college])&&anyOf(c.comps,i.comps)&&anyOf(c.tcomps,i.tcomps)&&anyOf(c.areas,i.areas)&&anyOf(c.tools,i.tools)&&
+    (!c.only.includes('prot')||prot(i)==='yes')&&(!c.only.includes('hot')||isHot(i))&&(!c.only.includes('up')||isUpcoming(i))&&(!c.only.includes('attend')||canAttend(i))&&(!c.only.includes('fresh')||!isFading(i));
+}
+const STARTS=[
+ ['popular','What colleagues like most','The most-liked items and what connects to them'],
+ ['upcoming','Coming up','The next events and the work around them'],
+ ['policy','Writing an AI policy','Syllabus statements, expectations and course policies'],
+ ['assess','Rethinking assessment','Assignments and grading when AI is available'],
+ ['writing','First-year writing','Composition courses and what instructors tried'],
+ ['protected','Enterprise-protected tools','Practices that use only protected tools'],
+ ['people','People to ask','The most active contributors and what they shared'],
+ ['recent','New this month','Added or updated in the last 30 days'],
+ ['random','Surprise me','One item picked at random']];
+function startMap(kind,arg){
+  const its=ITEMS.filter(i=>i.type!=='person'),by=f=>its.filter(f).sort((a,b)=>rank(b)-rank(a));
+  let seeds;
+  if(kind==='popular')seeds=its.slice().sort((a,b)=>use(b)-use(a)).slice(0,3);
+  else if(kind==='upcoming')seeds=ITEMS.filter(isUpcoming).sort((a,b)=>a.eventDate-b.eventDate).slice(0,4);
+  else if(kind==='policy')seeds=by(i=>i.areas.includes('policy')).slice(0,3);
+  else if(kind==='assess')seeds=by(i=>i.tcomps.includes('assess')).slice(0,3);
+  else if(kind==='writing')seeds=by(i=>/ENGL 110/.test(i.course||'')).slice(0,3);
+  else if(kind==='protected')seeds=by(i=>prot(i)==='yes').slice(0,3);
+  else if(kind==='people')seeds=ITEMS.filter(i=>i.type==='person').sort((a,b)=>b.n-a.n).slice(0,3);
+  else if(kind==='recent')seeds=by(i=>NOW-i.updated<30*DAY).slice(0,3);
+  else if(kind==='college')seeds=by(i=>i.college===arg).slice(0,3);
+  else seeds=[its[Math.floor(Math.random()*its.length)]];
+  if(!seeds.length){toast('Nothing to start from there yet');return}
+  S.build=null;S.seeds=seeds.map(i=>i.id);S.results=[];grow(12,true);S.fresh=new Set();S.stage='grow';S.sel=null;S.trip=null;S.show='all';
+  if(S.view!=='explore')setView('explore');else render();
+  toast(seeds.length+' starting point'+(seeds.length>1?'s':'')+' and the '+S.results.length+' items most connected to them');
+}
+function startScreen(){
+  return '<div class="start empty-start"><h2>Where would you like to start?</h2><p>Pick a starting point and the map fills in with connected stories, practices, resources, events and people. From there, add any item as a seed to keep going.</p>'+
+    '<h3>Start exploring</h3><div class="starts">'+STARTS.map(s=>'<button data-act="start" data-v="'+s[0]+'"><b>'+s[1]+'</b><span>'+s[2]+'</span></button>').join('')+
+    '<div class="pickc"><b>My college or unit</b><span>The best of what one unit has shared</span><select id="startCollege" aria-label="Start from a college"><option value="">Choose…</option>'+COLLEGES.map(c=>'<option value="'+c.id+'">'+c.name+'</option>').join('')+'</select></div></div>'+
+    '<h3>Or make it yourself</h3><div class="buildcard"><div><b>Build your own map</b><br><span class="meta">Choose the colleges, competencies, focus areas and tools you care about, and how to arrange them.</span></div><button class="btn primary" data-act="build">Build your own map</button></div>'+
+    '<p class="meta">You can also search on the left and press ＋ on any item to seed the map with it.</p></div>';
+}
+function toggleSeed(id){
+  const i=S.seeds.indexOf(id);
+  if(i>=0){S.seeds.splice(i,1);if(!S.results.includes(id))S.results.push(id);toast('Removed as seed')}
+  else{S.seeds.push(id);S.results=S.results.filter(x=>x!==id);const n=grow(10,true);toast('Added '+n+' items connected to your new seed');S.stage='grow'}
+  S.trip=null;if(S.view!=='explore')setView('explore');else render();
+}
+function toggleLike(id){
+  const it=BYID[id];
+  if(LIKED.has(id)){LIKED.delete(id);it.endorse--}else{LIKED.add(id);it.endorse++}
+  store.set('ailit-likes',[...LIKED]);render();
+}
+let MS=[],playT=null;
+function months(){const min=Math.min(...ITEMS.map(i=>i.date)),a=new Date(min),n=new Date(NOW),out=[];let y=a.getUTCFullYear(),m=a.getUTCMonth();while(Date.UTC(y,m,1)<=NOW){out.push(Date.UTC(y,m+1,1));if(++m>11){m=0;y++}}return out}
+const inTime=it=>S.asOf<0||it.date<MS[S.asOf];
+function setTime(v){S.asOf=v>=MS.length-1?-1:Math.max(0,v);$('#timeR').value=S.asOf<0?MS.length-1:S.asOf;renderMap();if(!S.sel)renderPanel()}
+function stopPlay(){if(playT){clearInterval(playT);playT=null}$('#playbtn').textContent='▶ Play'}
+function timeLabel(items){const n=items.filter(inTime).length;$('#timeLbl').textContent=S.asOf<0?'Now · all '+items.length+' shown':'Through '+fmtDate(MS[S.asOf]-DAY)+' · '+n+' of '+items.length}
+const timeNote=(all,n)=>S.asOf<0||all===n?'':' · '+(all-n)+' not yet added at this point in time';
+function shown(){
+  if(S.trip)return S.trip.ids.map(id=>BYID[id]);
+  let ids=S.seeds.concat(S.results);
+  if(S.show==='seeds')ids=S.seeds;else if(S.show==='results')ids=S.results;else if(S.show==='new')ids=S.results.filter(id=>S.fresh.has(id));
+  return ids.map(id=>BYID[id]).filter(i=>!S.hidden.has(i.type));
+}
+
+/* ---------- cards and left panel ---------- */
+function badges(it){
+  let b='';
+  if(isUpcoming(it)){const a=attend(it);b+='<span class="chip up">Upcoming · '+fmtDay(it.eventDate)+'</span><span class="chip att '+a.k+'" title="'+esc(a.t)+'">'+AUDN[it.ev.aud][2]+(it.ev.reg==='required'?(it.ev.full?' · full':' · registration'):'')+'</span>'}
+  if(isHot(it))b+='<span class="chip hot">★ Popular</span>';
+  if(isFading(it))b+='<span class="chip fade" title="Old, not recently updated, and little liked, viewed or downloaded">Fading</span>';
+  if(it.type!=='person'&&prot(it)==='yes')b+='<span class="chip prot" title="Uses only enterprise-protected tools">Protected tool</span>';
+  return b;
+}
+const likeBtn=it=>'<button class="like'+(LIKED.has(it.id)?' on':'')+'" data-act="like" data-id="'+it.id+'" title="'+(LIKED.has(it.id)?'Remove your like':'Like this')+'" aria-pressed="'+LIKED.has(it.id)+'">♥ '+it.endorse+'</button>';
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const counts=it=>(it.thread.length?'<span>· '+plural(it.thread.length,'comment')+'</span>':'')+(it.files.length?'<span>· '+plural(it.files.length,'file')+'</span>':'');
+const fmtSize=b=>b>=1e6?(b/1e6).toFixed(1)+' MB':Math.max(1,Math.round(b/1e3))+' KB';
+function card(it,opts){
+  opts=opts||{};
+  const seed=S.seeds.includes(it.id);
+  let why='';
+  if(opts.why&&!seed){
+    const m={};S.seeds.forEach(id=>reasons(BYID[id],it).forEach(r=>m[r]=(m[r]||0)+1));
+    why='<div class="why">'+Object.keys(m).sort((a,b)=>m[b]-m[a]).slice(0,3).map(r=>'<span class="chip reason">'+esc(r)+'</span>').join('')+'</div>';
+  }
+  return '<div class="card'+(S.sel===it.id?' sel':'')+(S.fresh.has(it.id)&&opts.why?' isnew':'')+(isFading(it)&&S.fade?' faded':'')+'" data-act="select" data-id="'+it.id+'">'+
+    '<div><span class="type '+it.type+'">'+typeLabel(it)+'</span>'+(seed?' <span class="chip">Seed</span>':'')+'<h4>'+esc(it.title)+'</h4></div>'+
+    '<button class="seedbtn'+(seed?' on':'')+'" data-act="seed" data-id="'+it.id+'" title="'+(seed?'Remove seed':'Use as seed')+'" aria-label="'+(seed?'Remove seed':'Use as seed')+'">'+(seed?'✓':'+')+'</button>'+
+    '<div class="sub">'+esc(it.type==='person'?it.role+' · '+DEPT[it.dept].n:(who(it)?who(it)+' · ':'')+where(it))+'</div>'+why+
+    '<div class="foot">'+(it.type==='person'?'<span>'+it.n+' shared</span>':likeBtn(it)+'<span title="Views and downloads count toward how visible an item is">'+usage(it)+'</span><span>· updated '+fmtDate(it.updated)+'</span>'+counts(it))+badges(it)+'</div></div>';
+}
+function renderPanel(){
+  const p=$('#panel');
+  const head='<div class="stages"><button data-act="stage" data-v="find" class="'+(S.stage==='find'&&!S.sel?'on':'')+'">Find seeds<span class="n">'+S.seeds.length+'</span></button><button data-act="stage" data-v="grow" class="'+(S.stage==='grow'&&!S.sel?'on':'')+'">Grow<span class="n">'+S.results.length+'</span></button></div>';
+  if(S.sel){p.innerHTML=head+detail(BYID[S.sel]);return}
+  if(S.trip){
+    const P=BYID[S.trip.person],all=S.trip.ids.slice(1).map(id=>BYID[id]).sort((a,b)=>b.date-a.date),list=all.filter(inTime);
+    p.innerHTML=head+'<div class="tools tripbar"><div><span class="chip reason">Side trip</span> <b>Everything from '+esc(P.title)+'</b></div><div class="row"><button class="btn primary" data-act="merge">Merge into my search</button><button class="btn ghost" data-act="endtrip" style="flex:none">Back to my map</button></div></div>'+
+      '<div class="count">'+plural(list.length,'item')+' shared, newest first'+timeNote(all.length,list.length)+'</div><div class="list">'+card(P)+list.map(i=>card(i)).join('')+'</div>';
+    return;
+  }
+  if(S.stage==='find'){
+    const res=ITEMS.filter(matches);
+    if(S.fsort==='liked')res.sort((a,b)=>b.endorse-a.endorse);
+    else if(S.fsort==='viewed')res.sort((a,b)=>(b.views||0)-(a.views||0));
+    else if(S.fsort==='dl')res.sort((a,b)=>(b.downloads||0)-(a.downloads||0));
+    else if(S.fsort==='updated')res.sort((a,b)=>b.updated-a.updated);
+    else res.sort((a,b)=>rank(b)-rank(a));
+    const up=anyFilter()?[]:ITEMS.filter(isUpcoming).sort((a,b)=>a.eventDate-b.eventDate).slice(0,3);
+    p.innerHTML=head+'<div class="tools"><div class="fbar">'+filterBar()+'</div>'+
+      (S.fDept?'<div><span class="chip reason">'+esc(DEPT[S.fDept].n)+'</span> <button class="linkish" data-act="cleardept">clear</button></div>':'')+
+      '<div class="row"><select data-f="fsort" aria-label="Sort">'+opt('best','Best: liked, used and current first',S.fsort)+opt('liked','Most liked first',S.fsort)+opt('viewed','Most viewed first',S.fsort)+opt('dl','Most downloaded first',S.fsort)+opt('updated','Recently updated first',S.fsort)+'</select>'+(anyFilter()?'<button class="btn ghost" data-act="clearfilters" style="flex:none">Clear filters</button>':'')+'</div></div>'+
+      '<div class="list">'+(up.length?'<div class="sect">Coming up <button class="linkish" data-act="upcoming">see all</button></div>'+up.map(i=>card(i)).join('')+'<div class="sect">Everything</div>':'')+
+      '<div class="count" style="padding:0">Showing '+Math.min(60,res.length)+' of '+res.length.toLocaleString()+' · press ＋ to use an item as a seed</div>'+res.slice(0,60).map(i=>card(i)).join('')+'</div>';
+    return;
+  }
+  const more=candidates().length;
+  const allN=S.seeds.length+S.results.length;let list=S.seeds.concat(S.results).map(id=>BYID[id]).filter(inTime);
+  const sc=new Map(list.map(i=>[i.id,S.seeds.includes(i.id)?1e6:seedScore(i)]));
+  if(S.sort==='best')list.sort((a,b)=>sc.get(b.id)-sc.get(a.id));
+  else if(S.sort==='recent')list.sort((a,b)=>b.updated-a.updated);
+  else if(S.sort==='endorse')list.sort((a,b)=>b.endorse-a.endorse);
+  else if(S.sort==='viewed')list.sort((a,b)=>(b.views||0)-(a.views||0));
+  else if(S.sort==='dl')list.sort((a,b)=>(b.downloads||0)-(a.downloads||0));
+  else list.sort((a,b)=>a.title.localeCompare(b.title));
+  p.innerHTML=head+(S.seeds.length||S.results.length?'<div class="tools"><div class="row"><select data-f="sort" aria-label="Sort">'+opt('best','Best connected first',S.sort)+opt('recent','Recently updated first',S.sort)+opt('endorse','Most liked first',S.sort)+opt('viewed','Most viewed first',S.sort)+opt('dl','Most downloaded first',S.sort)+opt('az','A to Z',S.sort)+'</select><button class="btn" data-act="more" style="flex:none">Show 10 more</button><button class="btn ghost" data-act="clear" style="flex:none">Clear</button></div></div>'+
+    '<div class="count">Showing '+list.length+timeNote(allN,list.length)+' · '+more.toLocaleString()+(S.seeds.length?' more connected to your seeds':' more match your map')+' · <button class="linkish" data-act="listmap">open as a list</button></div><div class="list">'+list.map(i=>card(i,{why:true})).join('')+'</div>'
+    :'<div class="empty" style="position:static;flex:1"><b>Nothing on the map yet</b>Choose a starting point on the right, build your own map, or pick items under “Find seeds”.<button class="btn primary" data-act="build">Build your own map</button></div>');
+}
+function detail(it){
+  const seed=S.seeds.includes(it.id),p=person(it),f=fresh(it),isP=it.type==='person';
+  const tabs=isP?[['about','About'],['conn','Connections']]:[['about','About'],['talk','Discussion · '+it.thread.length],['files','Files · '+it.files.length],['conn','Connections']];
+  const tab=tabs.some(t=>t[0]===S.dtab)?S.dtab:'about';
+  let h='<div class="detail"><div class="row"><span class="type '+it.type+'" style="flex:1">'+typeLabel(it)+'</span><button class="btn small" data-act="close" style="flex:none">Close ✕</button></div><h2>'+esc(it.title)+'</h2>';
+  if(badges(it))h+='<div class="chips" style="margin-bottom:6px">'+badges(it)+'</div>';
+  h+='<div class="actions"><button class="btn primary" data-act="seed" data-id="'+it.id+'">'+(seed?'✓ Seed (remove)':'＋ Add as seed')+'</button>'+
+     (isP?'<button class="btn" data-act="trip" data-id="'+it.id+'">See everything they shared</button>':likeBtn(it)+'<button class="btn" data-act="touch" data-id="'+it.id+'" title="Confirms the item is still useful and resets its freshness">Still current</button>')+
+     '<select class="btn" id="saveto" data-id="'+it.id+'"><option value="">Save to collection…</option>'+Object.keys(COLLS).map(n=>'<option value="'+esc(n)+'">'+(COLLS[n].ids.includes(it.id)?'✓ ':'')+esc(n)+'</option>').join('')+'<option value="__new">New collection…</option></select></div>';
+  if(it.mine)h+='<div class="minebar"><span>You added this.</span><button class="btn small danger" data-act="delitem" data-id="'+it.id+'">Remove my submission</button></div>';
+  h+='<div class="dtabs">'+tabs.map(t=>'<button data-act="dtab" data-v="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>';
+  if(tab==='about'){
+    if(it.ev){
+      const a=attend(it),e=it.ev;
+      h+='<div class="evbox '+a.k+'"><div class="evhead"><span class="pill '+a.k+'">'+ATT[a.k]+'</span><b>'+esc(a.t)+'</b></div>'+
+        '<dl><dt>When</dt><dd>'+new Date(it.eventDate).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'UTC'})+(e.time?', '+esc(e.time):'')+'</dd>'+
+        '<dt>Where</dt><dd>'+FORMATS[e.format]+(e.place?': '+esc(e.place):'')+'</dd>'+
+        '<dt>Who it is for</dt><dd>'+AUDN[e.aud][1]+'</dd>'+
+        '<dt>Registration</dt><dd>'+regText(it)+(e.reg==='required'&&e.seats?' · '+e.seats+' places':'')+'</dd></dl>'+
+        (it.url?'<a class="btn primary" href="'+esc(it.url)+'" target="_blank" rel="noopener">'+(a.k==='past'?'Event page and materials':e.reg==='required'?(e.full?'Join the waitlist':'Register'):'Event page')+' ↗</a>':'')+
+        '<label class="meta" style="display:flex;gap:6px;align-items:center;margin-top:8px">I am <select data-f="me" aria-label="I am">'+ME.map(m=>opt(m[0],m[1],S.me)).join('')+'</select></label></div>';
+    }
+    h+='<div class="meta">'+(isP?'':(p?'Shared by <button class="linkish" data-act="trip" data-id="'+p.id+'">'+esc(p.title)+'</button> · ':it.by?'Shared by '+esc(it.by)+' · ':''))+esc(COL[it.college].name)+' · '+esc(DEPT[it.dept].n)+(it.course?' · '+esc(it.course)+' '+esc(COURSE[it.course]||''):'')+'<br>'+
+      (isP?'In the web since '+fmtDate(it.date):'Added '+fmtDate(it.date)+' · updated '+fmtDate(it.updated)+' · freshness '+Math.round(f*100)+'%')+' · '+it.degree+' connections'+(isP?'':'<br>'+usage(it))+'</div>';
+    h+='<p style="margin-top:10px">'+esc(it.summary)+'</p>';
+    if(it.url&&!it.ev)h+='<p><a href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(it.url)+'</a></p>';
+    const chips=(title,act,arr,name)=>arr.length?'<h3>'+title+'</h3><div class="chips">'+arr.map(c=>'<button class="chip" data-act="facet" data-f="'+act+'" data-v="'+c+'">'+esc(name(c))+'</button>').join('')+'</div>':'';
+    h+=chips('Resource type','fRkind',it.rkind?[it.rkind]:[],c=>RKIND[c].n)+chips('Learning competencies','fComp',it.comps,c=>COMP[c].n)+chips('Teaching competencies','fTcomp',it.tcomps,c=>TCOMP[c].n)+chips('Focus areas','fArea',it.areas,c=>AREA[c].n);
+    if(it.tools.length)h+='<h3>Tools</h3><div class="chips">'+it.tools.map(t=>'<button class="chip'+(PROTECTED.includes(t)?' prot':'')+'" data-act="facet" data-f="fTool" data-v="'+esc(t)+'">'+esc(t)+(PROTECTED.includes(t)?' · enterprise-protected':' · not protected')+'</button>').join('')+'</div>';
+    if(it.ctx.length)h+='<h3>Teaching context</h3><div class="chips">'+it.ctx.map(c=>'<span class="chip">'+esc(c)+'</span>').join('')+'</div>';
+  }else if(tab==='talk'){
+    h+=(it.thread.length?it.thread.map((c,k)=>'<div class="msg'+(c.me?' mine':'')+'"><div class="mh"><b>'+esc(c.by)+'</b>'+(c.author?' <span class="chip">contributor</span>':'')+'<span class="meta">'+fmtDay(c.date)+'</span>'+(c.me?'<button class="linkish" data-act="delc" data-id="'+it.id+'" data-v="'+k+'">Remove</button>':'')+'</div><p>'+esc(c.text)+'</p></div>').join(''):'<p class="meta">No comments yet. Ask a question, or say how you used this.</p>')+
+      '<div class="compose"><textarea id="ctext" rows="3" placeholder="Add to the discussion…" aria-label="Add a comment"></textarea><div class="row"><span class="hint">Posting as You. Saved in this browser only.</span><button class="btn primary" data-act="post" data-id="'+it.id+'" style="flex:none">Post</button></div></div>';
+  }else if(tab==='files'){
+    h+=(it.files.length?it.files.map((fl,k)=>{const url=BLOBS[it.id+'/'+fl.name];return'<div class="file"><span class="ext">'+esc((fl.name.split('.').pop()||'').slice(0,4).toUpperCase())+'</span><div><div class="fn">'+(url?'<a href="'+url+'" download="'+esc(fl.name)+'" data-act="dl" data-id="'+it.id+'">'+esc(fl.name)+'</a>':fl.sample?'<button class="linkish" data-act="samplefile" data-id="'+it.id+'">'+esc(fl.name)+'</button>':esc(fl.name))+'</div><div class="meta">'+fmtSize(fl.size)+' · '+esc(fl.by)+' · '+fmtDay(fl.date)+(fl.sample?' · sample':url?'':' · upload again to download')+'</div></div>'+(fl.by==='You'&&!fl.sample?'<button class="btn small" data-act="delf" data-id="'+it.id+'" data-v="'+k+'" style="margin-left:auto">Remove</button>':'')+'</div>'}).join(''):'<p class="meta">No files yet.</p>')+
+      '<label class="drop">Upload files<input type="file" multiple class="upfile" data-id="'+it.id+'"><span class="hint">Any type: documents, slides, iCollege exports, rubrics, recordings.<br>In this prototype, uploads stay in this browser.</span></label>';
+  }else{
+    it.links.forEach(l=>{const o=BYID[l.to];if(o)h+='<h3>'+esc(l.rel)+'</h3><div class="conn" data-act="select" data-id="'+o.id+'"><div class="t">'+esc(o.title)+'</div></div>'});
+    const seeds=S.seeds.filter(id=>id!==it.id).map(id=>BYID[id]).map(s=>[s,reasons(s,it)]).filter(x=>x[1].length);
+    if(seeds.length)h+='<h3>Why it is connected to your seeds</h3>'+seeds.map(([s,r])=>'<div class="conn" data-act="select" data-id="'+s.id+'"><div class="t">'+esc(s.title)+'</div><div class="chips" style="margin-top:4px">'+r.map(x=>'<span class="chip reason">'+esc(x)+'</span>').join('')+'</div></div>').join('');
+    const near=ITEMS.filter(o=>o!==it).map(o=>[score(it,o),o]).filter(x=>x[0]>=CONNECTED).sort((a,b)=>b[0]-a[0]).slice(0,8);
+    h+=near.length?'<h3>Closest in the whole collection</h3>'+near.map(([s,o])=>'<div class="conn" data-act="select" data-id="'+o.id+'"><span class="type '+o.type+'">'+typeLabel(o)+'</span><div class="t">'+esc(o.title)+'</div><div class="chips" style="margin-top:4px">'+reasons(it,o).slice(0,3).map(x=>'<span class="chip reason">'+esc(x)+'</span>').join('')+'</div></div>').join(''):'<p class="meta">Nothing closely connected yet.</p>';
+  }
+  return h+'</div>';
+}
+const BLOBS={};
+function addFiles(it,list){
+  list.forEach(fl=>{const rec={name:fl.name,size:fl.size,type:fl.type,date:Date.now(),by:'You'};BLOBS[it.id+'/'+fl.name]=URL.createObjectURL(fl);it.files.push(rec);UF[it.id]=(UF[it.id]||[]).concat(rec)});
+  store.set('ailit-files',UF);
+}
+
+/* ---------- map ---------- */
+const AX={x:'date',y:'degree',s:'endorse'};
+const Z={k:1,x:0,y:0,sig:''};
+function applyZ(){const g=$('#vp');if(!g)return;g.setAttribute('transform','translate('+Z.x.toFixed(1)+','+Z.y.toFixed(1)+') scale('+Z.k.toFixed(3)+')');const f='scale('+Math.pow(Z.k,-.75).toFixed(3)+')';g.querySelectorAll('.ns').forEach(n=>n.setAttribute('transform',f))}
+function zoomAt(cx,cy,f){
+  const k=Math.max(.5,Math.min(8,Z.k*f)),was=Z.k>=1.6;
+  Z.x=cx-(cx-Z.x)*k/Z.k;Z.y=cy-(cy-Z.y)*k/Z.k;Z.k=k;
+  if((k>=1.6)!==was)renderMap();else applyZ();
+}
+function scale(kind,nodes,a,b){
+  const cat=(keys,labels,get)=>{const bw=(b-a)/keys.length;return{cat:true,bw,f:(it,j)=>a+bw*(keys.indexOf(get(it))+.5)+j*bw*.32,ticks:keys.map((k,i)=>({pos:a+bw*(i+.5),label:labels[i]})),edges:keys.map((k,i)=>a+bw*i).slice(1)}};
+  const facet=(F,get)=>{const used=F.filter(c=>nodes.some(n=>get(n.it)===c.id));return cat(used.map(c=>c.id),used.map(c=>c.s||c.ab),get)};
+  if(kind==='comp')return facet(COMPS,it=>it.comps[0]);
+  if(kind==='tcomp')return facet(TCOMPS,it=>it.tcomps[0]);
+  if(kind==='area')return facet(AREAS,it=>it.areas[0]);
+  if(kind==='college')return facet(COLLEGES,it=>it.college);
+  if(kind==='type')return cat(TYPES.map(t=>t[0]),TYPES.map(t=>t[1]),it=>it.type);
+  const v=kind==='date'?it=>it.date:kind==='updated'?it=>it.updated:kind==='degree'?it=>Math.sqrt(it.degree):kind==='views'?it=>Math.sqrt(it.views||0):kind==='downloads'?it=>Math.sqrt(it.downloads||0):it=>Math.sqrt(it.endorse);
+  let lo=Math.min(...nodes.map(n=>v(n.it))),hi=Math.max(...nodes.map(n=>v(n.it)));if(hi===lo){hi+=1;lo-=1}
+  const fmt=kind==='date'||kind==='updated'?fmtDate:x=>Math.round(x*x);
+  return{f:it=>a+(v(it)-lo)/(hi-lo)*(b-a),ticks:[{pos:a,label:fmt(lo)},{pos:b,label:fmt(hi)}],cap:kind==='date'?'More recently added':kind==='updated'?'More recently updated':kind==='degree'?'More connections':kind==='views'?'More views':kind==='downloads'?'More downloads':'More likes'};
+}
+function renderMap(){
+  const svg=$('#svg'),box=$('#svgbox'),items=shown();
+  $('#timebar').style.display=items.length?'':'none';if(items.length)timeLabel(items);else stopPlay();
+  const W=box.clientWidth,H=box.clientHeight;
+  box.querySelectorAll('.empty,.start,.trip').forEach(e=>e.remove());
+  const sig=items.map(i=>i.id).join()+AX.x+AX.y+AX.s+W+'x'+H;
+  if(sig!==Z.sig){Z.sig=sig;Z.k=1;Z.x=0;Z.y=0}
+  $('#viewseg').innerHTML=[['all','All',S.seeds.length+S.results.length],['seeds','Seeds',S.seeds.length],['results','Results',S.results.length],['new','Newly added',S.fresh.size]].map(v=>'<button data-act="show" data-v="'+v[0]+'" class="'+(S.show===v[0]?'on':'')+'">'+v[1]+' '+v[2]+'</button>').join('');
+  $('#legend').innerHTML=TYPES.map(t=>'<button data-act="hide" data-v="'+t[0]+'" class="'+(S.hidden.has(t[0])?'off':'')+'" title="Show or hide"><span class="dot" style="background:'+TCOL[t[0]]+'"></span>'+t[1]+'</button>').join('');
+  $('#key').style.display=items.length?'':'none';$('.zoomctl').style.display=items.length?'':'none';
+  if(!items.length){
+    svg.innerHTML='';
+    box.insertAdjacentHTML('beforeend',startScreen());
+    return;
+  }
+  const m={l:120,r:100,t:48,b:64};
+  const nodes=items.map(it=>({it,seed:S.seeds.includes(it.id)}));
+  const xs=scale(AX.x,nodes,m.l,W-m.r),ys=scale(AX.y,nodes,H-m.b,m.t);
+  const sv=AX.s==='endorse'?it=>it.endorse:AX.s==='degree'?it=>it.degree:AX.s==='views'?it=>it.views||0:AX.s==='downloads'?it=>it.downloads||0:()=>1;
+  const smax=Math.max(1,...nodes.map(n=>sv(n.it)));
+  nodes.forEach(n=>{n.r=AX.s==='same'?11:7+15*Math.sqrt(sv(n.it)/smax);n.tx=xs.f(n.it,n.it.j1);n.ty=ys.f(n.it,n.it.j2);n.x=n.tx;n.y=n.ty});
+  for(let k=0;k<90;k++){
+    for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
+      const a=nodes[i],b=nodes[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),min=a.r+b.r+7;
+      if(d<min){if(d<.01){dx=a.it.j1||.5;dy=b.it.j2||.5;d=Math.hypot(dx,dy)}const p=(min-d)/2/d;a.x-=dx*p;a.y-=dy*p;b.x+=dx*p;b.y+=dy*p}
+    }
+    nodes.forEach(n=>{n.x+=(n.tx-n.x)*.06;n.y+=(n.ty-n.y)*.06;n.x=Math.max(m.l-20,Math.min(W-m.r+10,n.x));n.y=Math.max(m.t-6,Math.min(H-m.b+4,n.y))});
+  }
+  const E=new Map();
+  nodes.forEach((a,i)=>{
+    nodes.map((b,j)=>j===i?null:[score(a.it,b.it),j]).filter(x=>x&&x[0]>=CONNECTED).sort((p,q)=>q[0]-p[0]).slice(0,3).forEach(([s,j])=>{const key=Math.min(i,j)+'-'+Math.max(i,j);E.set(key,[nodes[Math.min(i,j)],nodes[Math.max(i,j)],s])});
+  });
+  const sel=S.sel,nb=new Set();
+  let h='';
+  if(xs.cat)h+=xs.edges.map(x=>'<line class="band" x1="'+x+'" x2="'+x+'" y1="'+m.t+'" y2="'+(H-m.b+14)+'"/>').join('');
+  if(ys.cat)h+=ys.edges.map(y=>'<line class="band" y1="'+y+'" y2="'+y+'" x1="'+(m.l-60)+'" x2="'+(W-m.r+40)+'"/>').join('');
+  E.forEach(([a,b])=>{
+    if(!inTime(a.it)||!inTime(b.it))return;
+    const hot=sel&&(a.it.id===sel||b.it.id===sel);if(hot){nb.add(a.it.id);nb.add(b.it.id)}
+    h+='<line class="edge'+(hot?' hot':sel?' dim':'')+'" x1="'+a.x.toFixed(1)+'" y1="'+a.y.toFixed(1)+'" x2="'+b.x.toFixed(1)+'" y2="'+b.y.toFixed(1)+'"/>';
+  });
+  const labelAll=nodes.length<=26||Z.k>=1.6;
+  const inColl=id=>{for(const n in COLLS)if(COLLS[n].ids.includes(id))return COLLS[n].color;return null};
+  nodes.sort((a,b)=>b.r-a.r).forEach(n=>{
+    if(!inTime(n.it))return;
+    const it=n.it,c=TCOL[it.type],isSel=it.id===sel,dim=sel&&!isSel&&!nb.has(it.id),cc=inColl(it.id);
+    const glyph=it.type==='person'?it.title.split(' ').map(w=>w[0]).join(''):TYPEN[it.type][0];
+    const lbl=it.title.length>30?it.title.slice(0,28)+'…':it.title;
+    const op=n.seed||isSel||!S.fade?1:(.3+.7*fresh(it)),up=isUpcoming(it);
+    h+='<g class="node'+(dim?' dim':'')+'" data-act="select" data-id="'+it.id+'" transform="translate('+n.x.toFixed(1)+','+n.y.toFixed(1)+')"><g class="ns" opacity="'+op.toFixed(2)+'">'+
+      (S.fresh.has(it.id)?'<circle r="'+(n.r+4)+'" fill="none" stroke="#0E9F9A" stroke-width="2"/>':'')+
+      (up?'<circle class="pulse" r="'+(n.r+7)+'" fill="none" stroke="#BE185D" stroke-width="2.5" stroke-dasharray="4 3"/>':'')+
+      (isSel?'<circle r="'+(n.r+6)+'" fill="none" stroke="#0039A6" stroke-width="3"/>':'')+
+      '<circle r="'+n.r.toFixed(1)+'" fill="'+c+'" fill-opacity="'+(n.seed?1:.16)+'" stroke="'+(isHot(it)?'#C99700':c)+'" stroke-width="'+(isHot(it)?3.5:n.seed?2.5:1.5)+'"/>'+
+      (n.r>=9?'<text class="glyph" fill="'+(n.seed?'#fff':c)+'">'+esc(glyph)+'</text>':'')+
+      (isHot(it)?'<text class="star" x="'+(-n.r*.8)+'" y="'+(-n.r*.55)+'">★</text>':'')+
+      (cc?'<circle cx="'+(n.r*.75)+'" cy="'+(-n.r*.75)+'" r="4.5" fill="'+cc+'" stroke="#fff" stroke-width="1.5"/>':'')+
+      (up?'<text class="lbl upl" y="'+(-n.r-11)+'">'+fmtDay(it.eventDate)+'</text>':'')+
+      (labelAll||n.seed||isSel||up||(sel&&nb.has(it.id))?'<text class="lbl" y="'+(n.r+13)+'"'+(n.seed||isSel?' font-weight="700"':'')+'>'+esc(lbl)+'</text>':'')+
+      '</g></g>';
+  });
+  const txt=(cls,x,y,anchor,label,rot)=>'<g transform="translate('+x+','+y+')"><g class="ns"><text class="'+cls+'" text-anchor="'+anchor+'"'+(rot?' transform="rotate(-90)"':'')+'>'+esc(label)+'</text></g></g>';
+  xs.ticks.forEach((t,i)=>h+=txt('tick',t.pos,H-22,xs.cat?'middle':i?'end':'start',t.label));
+  ys.ticks.forEach((t,i)=>h+=ys.cat?txt('tick',16,t.pos,'middle',t.label,true):txt('tick',8,t.pos+(i?8:0),'start',t.label));
+  if(xs.cap)h+=txt('cap',W/2,H-22,'middle',xs.cap+' →');
+  if(ys.cap)h+=txt('cap',16,H/2,'middle',ys.cap+' →',true);
+  svg.innerHTML='<g id="vp">'+h+'</g>';applyZ();
+}
+
+/* ---------- time helpers ---------- */
+let QS=[];
+function quarters(){
+  const min=Math.min(...ITEMS.filter(i=>i.type!=='person').map(i=>i.date)),a=new Date(min),n=new Date(NOW),out=[];
+  let y=a.getUTCFullYear(),q=Math.floor(a.getUTCMonth()/3);const ey=n.getUTCFullYear(),eq=Math.floor(n.getUTCMonth()/3);
+  while(y<ey||(y===ey&&q<=eq)){out.push({start:Date.UTC(y,q*3,1),end:Date.UTC(y,q*3+3,1),label:'Q'+(q+1)+' ’'+String(y).slice(2)});if(++q>3){q=0;y++}}
+  return out;
+}
+
+/* ---------- list view and export ---------- */
+const cab=i=>COL[i.college].ab;
+const LCOLS=[
+ ['type','Type',typeLabel,i=>'<span class="type '+i.type+'">'+typeLabel(i)+'</span>'],
+ ['title','Title',i=>i.title,i=>'<b>'+esc(i.title)+'</b> '+badges(i)],
+ ['who','Contributor',who],['college','College',cab],['dept','Department',i=>DEPT[i.dept].n],['course','Course',i=>i.course||''],
+ ['areas','Focus areas',i=>i.areas.map(a=>AREA[a].s).join(', ')],
+ ['tools','Tools',i=>i.tools.join(', '),i=>i.tools.map(t=>esc(t)+(PROTECTED.includes(t)?' <span class="chip prot">protected</span>':'')).join(', ')],
+ ['likes','Likes',i=>i.endorse,i=>i.type==='person'?'':likeBtn(i)],
+ ['views','Views',i=>i.views||0,i=>i.type==='person'?'':(i.views||0).toLocaleString()],['dls','Downloads',i=>i.downloads||0,i=>i.downloads?i.downloads.toLocaleString():''],
+ ['talk','Comments',i=>i.thread.length,i=>i.thread.length||''],['files','Files',i=>i.files.length,i=>i.files.length||''],
+ ['updated','Updated',i=>i.type==='person'?0:i.updated,i=>i.type==='person'?'':fmtDate(i.updated)],
+ ['event','Event date',i=>i.eventDate||0,i=>i.eventDate?fmtDay(i.eventDate):'']];
+const ECOLS=[
+ ['event','When',i=>i.eventDate||0,i=>'<b>'+fmtDay(i.eventDate)+'</b>'+(i.ev.time?'<br><span class="meta">'+esc(i.ev.time)+'</span>':'')],
+ ['title','Event',i=>i.title,i=>'<b>'+esc(i.title)+'</b>'+(isHot(i)?' <span class="chip hot">★ Popular</span>':'')],
+ ['can','Can I attend?',i=>['yes','maybe','no','past'].indexOf(attend(i).k),i=>{const a=attend(i);return'<span class="pill '+a.k+'">'+ATT[a.k]+'</span> <span class="meta">'+esc(a.t)+'</span>'}],
+ ['aud','Who it is for',i=>AUDN[i.ev.aud][1]],
+ ['reg','Registration',regText],
+ ['place','Where',i=>FORMATS[i.ev.format]+(i.ev.place?': '+i.ev.place:'')],
+ ['who','Host',who],['college','College',cab],
+ ['link','Link',i=>i.url||'',i=>i.url?'<a href="'+esc(i.url)+'" target="_blank" rel="noopener" data-act="stop">Open ↗</a>':''],
+ ['likes','Likes',i=>i.endorse,likeBtn]];
+const QUICK=[['','Everything'],['upcoming','Upcoming events'],['attend','Events I can attend'],['hot','★ Popular'],['recent','Updated in the last 60 days'],['fading','Fading'],['liked','Liked by me'],['mine','Added by me'],['map','On my map']];
+const evMode=()=>S.lquick==='upcoming'||S.lquick==='attend'||S.fType==='event';
+function listRows(){
+  let r=ITEMS.filter(matches);const q=S.lquick;
+  if(q==='upcoming')r=r.filter(isUpcoming);else if(q==='attend')r=r.filter(canAttend);else if(q==='hot')r=r.filter(isHot);
+  else if(q==='recent')r=r.filter(i=>i.type!=='person'&&NOW-i.updated<60*DAY);
+  else if(q==='fading')r=r.filter(isFading);else if(q==='liked')r=r.filter(i=>LIKED.has(i.id));else if(q==='mine')r=r.filter(i=>i.mine);
+  else if(q==='map'){const s=new Set(S.seeds.concat(S.results));r=r.filter(i=>s.has(i.id))}
+  const cols=evMode()?ECOLS:LCOLS,col=cols.find(c=>c[0]===S.lsort.k)||cols.find(c=>c[0]===(evMode()?'event':'updated')),g=col[2],d=S.lsort.dir;
+  return r.sort((a,b)=>{const x=g(a),y=g(b);return(typeof x==='number'?x-y:String(x).localeCompare(String(y)))*d});
+}
+function renderList(){
+  const rows=listRows(),cols=evMode()?ECOLS:LCOLS;
+  let h='<h1>List</h1><div class="fbar">'+filterBar()+'</div><div class="quick">'+QUICK.map(q=>'<button class="chip'+(S.lquick===q[0]?' on':'')+'" data-act="quick" data-v="'+q[0]+'">'+q[1]+'</button>').join('')+
+    '<label class="meta" style="display:flex;gap:5px;align-items:center">I am <select data-f="me" aria-label="I am">'+ME.map(m=>opt(m[0],m[1],S.me)).join('')+'</select></label>'+
+    '<span class="spacer"></span><span class="meta">'+rows.length.toLocaleString()+' rows</span>'+(anyFilter()?'<button class="btn ghost" data-act="clearfilters">Clear filters</button>':'')+'<button class="btn primary" data-act="export">Export '+rows.length.toLocaleString()+' rows to Excel</button></div>'+
+    '<table class="lv"><thead><tr>'+cols.map(c=>'<th><button data-act="lsort" data-v="'+c[0]+'">'+c[1]+(S.lsort.k===c[0]?(S.lsort.dir>0?' ▲':' ▼'):'')+'</button></th>').join('')+'</tr></thead><tbody>';
+  rows.slice(0,S.lmax).forEach(i=>{
+    h+='<tr data-act="open" data-id="'+i.id+'"'+(isFading(i)&&S.fade?' class="faded"':'')+'>'+cols.map(c=>'<td'+(c[0]==='title'?' class="ttl"':'')+'>'+(c[3]?c[3](i):esc(c[2](i)))+'</td>').join('')+'</tr>';
+  });
+  h+='</tbody></table>'+(rows.length>S.lmax?'<p><button class="btn" data-act="lmore">Show 150 more</button> <span class="meta">Showing '+S.lmax+' of '+rows.length.toLocaleString()+'. The export includes every row.</span></p>':'')+(rows.length?'':'<p class="meta">Nothing matches these filters.</p>');
+  $('#list').innerHTML=h;
+}
+/* Minimal .xlsx writer: one sheet, stored (uncompressed) zip. */
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=-1;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return(c^-1)>>>0}
+function zip(files){
+  const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  const u16=n=>[n&255,n>>>8&255],u32=n=>[n&255,n>>>8&255,n>>>16&255,n>>>24&255];
+  files.forEach(([name,text])=>{
+    const nm=enc.encode(name),data=enc.encode(text),crc=crc32(data);
+    const hd=[].concat(u16(20),u16(0x800),u16(0),u16(0),u16(0x21),u32(crc),u32(data.length),u32(data.length),u16(nm.length),u16(0));
+    const local=new Uint8Array([0x50,0x4b,3,4].concat(hd));
+    parts.push(local,nm,data);
+    cd.push(new Uint8Array([0x50,0x4b,1,2].concat(u16(20),hd,u16(0),u16(0),u16(0),u32(0),u32(off))),nm);
+    off+=local.length+nm.length+data.length;
+  });
+  const cdLen=cd.reduce((s,p)=>s+p.length,0);
+  const end=new Uint8Array([0x50,0x4b,5,6].concat(u16(0),u16(0),u16(files.length),u16(files.length),u32(cdLen),u32(off),u16(0)));
+  return new Blob(parts.concat(cd,[end]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function buildXlsx(header,rows,widths){
+  const x=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const cell=(v,st)=>v==null||v===''?'<c/>':v instanceof Date?'<c s="2"><v>'+(v.getTime()/DAY+25569).toFixed(5)+'</v></c>':typeof v==='number'?'<c><v>'+v+'</v></c>':'<c t="inlineStr"'+(st?' s="'+st+'"':'')+'><is><t xml:space="preserve">'+x(v)+'</t></is></c>';
+  const sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData><row>'+header.map(v=>cell(v,1)).join('')+'</row>'+rows.map(r=>'<row>'+r.map(v=>cell(v)).join('')+'</row>').join('')+'</sheetData></worksheet>';
+  return zip([
+   ['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+   ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+   ['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Resource web" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+   ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+   ['xl/styles.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
+   ['xl/worksheets/sheet1.xml',sheet]]);
+}
+const XCOLS=[['Type',10,i=>TYPEN[i.type]],['Resource type',24,i=>i.rkind?RKIND[i.rkind].n:''],['Title',52,i=>i.title],['Summary',60,i=>i.summary],['Contributor',22,i=>who(i)],['College or unit',34,i=>COL[i.college].name],['Department',30,i=>DEPT[i.dept].n],['Course',12,i=>i.course||''],['Course title',34,i=>COURSE[i.course]||''],['Learning competencies',40,i=>i.comps.map(c=>COMP[c].n).join('; ')],['Teaching competencies',40,i=>i.tcomps.map(c=>TCOMP[c].n).join('; ')],['Focus areas',34,i=>i.areas.map(c=>AREA[c].n).join('; ')],['Teaching context',26,i=>i.ctx.join('; ')],['Tools',26,i=>i.tools.join('; ')],['Enterprise-protected tools',22,i=>({yes:'All',mixed:'Some',no:'None','':''})[prot(i)]],['Likes',8,i=>i.type==='person'?'':i.endorse],['Views',8,i=>i.type==='person'?'':i.views||0],['Downloads',11,i=>i.type==='person'?'':i.downloads||0],['Popular',9,i=>isHot(i)?'Yes':''],['Added',12,i=>new Date(i.date)],['Last updated',12,i=>i.type==='person'?'':new Date(i.updated)],['Event date',12,i=>i.eventDate?new Date(i.eventDate):''],['Upcoming',10,i=>isUpcoming(i)?'Yes':''],['Event time',18,i=>i.ev?i.ev.time:''],['Who it is for',38,i=>i.ev?AUDN[i.ev.aud][1]:''],['Registration',26,i=>regText(i)],['Register by',12,i=>i.ev&&i.ev.reg==='required'?new Date(regBy(i)):''],['Format',20,i=>i.ev?FORMATS[i.ev.format]:''],['Location',36,i=>i.ev?i.ev.place:''],['Freshness %',11,i=>i.type==='person'?'':Math.round(fresh(i)*100)],['Comments',10,i=>i.type==='person'?'':i.thread.length],['Files',8,i=>i.type==='person'?'':i.files.length],['File names',40,i=>i.files.map(f=>f.name).join('; ')],['Connections',11,i=>i.degree],['Link',30,i=>i.url||'']];
+function exportBlob(rows){return buildXlsx(XCOLS.map(c=>c[0]),rows.map(i=>XCOLS.map(c=>c[2](i))),XCOLS.map(c=>c[1]))}
+function exportXlsx(rows){
+  const a=document.createElement('a');a.href=URL.createObjectURL(exportBlob(rows));
+  a.download='ai-literacy-resource-web-'+new Date(NOW).toISOString().slice(0,10)+'.xlsx';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Exported '+rows.length.toLocaleString()+' rows');
+}
+
+/* ---------- coverage ---------- */
+function covGrid(){
+  const F=FACETS[S.covBy],cols=F.cols,asOf=S.covAsOf<0?QS.length-1:S.covAsOf,cut=QS[asOf].end;
+  const base=ITEMS.filter(i=>i.type!=='person'&&i.date<cut&&(!S.covType||i.type===S.covType));
+  const rows=S.covCollege?COL[S.covCollege].depts.map(d=>({k:d.key,n:d.n,f:i=>i.dept===d.key})):COLLEGES.map(c=>({k:c.id,n:c.name,f:i=>i.college===c.id}));
+  const grid=rows.map(r=>{const mine=base.filter(r.f);return cols.map(c=>mine.filter(i=>F.get(i).includes(c.id)).length)});
+  const max=Math.max(1,...grid.flat());
+  let h='<p class="meta" style="margin:0 0 8px"><b>'+base.length.toLocaleString()+' items</b> in the collection by the end of '+QS[asOf].label+(asOf===QS.length-1?' (today)':'')+'</p><table class="cov'+(cols.length>9?' wide':'')+'"><tr><th></th>'+cols.map(c=>'<th>'+esc(c.n)+'</th>').join('')+'<th>Total</th></tr>';
+  rows.forEach((r,ri)=>{
+    h+='<tr><th class="rowh">'+(S.covCollege?esc(r.n):'<button class="linkish" data-act="covcol" data-v="'+r.k+'">'+esc(r.n)+'</button>')+'</th>'+
+      grid[ri].map((n,ci)=>{const a=n/max;return n?'<td data-act="covcell" data-r="'+r.k+'" data-c="'+esc(cols[ci].id)+'" style="background:rgba(0,57,166,'+(.08+a*.82).toFixed(2)+');color:'+(a>.45?'#fff':'#18212D')+'">'+n+'</td>':'<td class="zero" data-act="covcell" data-r="'+r.k+'" data-c="'+esc(cols[ci].id)+'">0</td>'}).join('')+
+      '<td class="tot">'+base.filter(r.f).length+'</td></tr>';
+  });
+  $('#covgrid').innerHTML=h+'</table>';
+}
+function renderCoverage(){
+  const asOf=S.covAsOf<0?QS.length-1:S.covAsOf;
+  $('#coverage').innerHTML='<h1>Coverage</h1><p class="lede">Where the collection is thick and where it is empty. Each cell counts items carrying that tag. Dashed cells are gaps; select any cell to see what is there. Drag the slider to see how coverage looked at an earlier date.</p>'+
+   '<div class="covtools"><select data-f="covBy" aria-label="Columns">'+['comp','tcomp','area','tool','rkind'].map(k=>opt(k,'Columns: '+FACETS[k].n.toLowerCase(),S.covBy)).join('')+'</select>'+
+   '<select data-f="covType" aria-label="Item types">'+opt('','Stories, practices, resources and events',S.covType)+TYPES.slice(0,4).map(t=>opt(t[0],t[1]+' only',S.covType)).join('')+'</select>'+
+   '<label class="asof">As of <input type="range" id="asof" min="0" max="'+(QS.length-1)+'" value="'+asOf+'"> <span class="meta">'+QS[0].label+' to today</span></label>'+
+   (S.covCollege?'<button class="btn" data-act="covback">← All colleges</button><b>'+esc(COL[S.covCollege].name)+'</b>':'<span class="meta">Select a college name to see its departments.</span>')+'</div><div id="covgrid"></div>';
+  covGrid();
+}
+
+/* ---------- trends ---------- */
+function renderTrends(){
+  const F=FACETS[S.trBy],its=ITEMS.filter(i=>i.type!=='person'),n=QS.length;
+  const tot=QS.map(()=>0),likes=QS.map(()=>0),rows=F.cols.map(c=>({c,v:QS.map(()=>0)})),idx=Object.fromEntries(F.cols.map((c,k)=>[c.id,k]));
+  its.forEach(i=>{const k=QS.findIndex(q=>i.date<q.end);if(k<0)return;tot[k]++;F.get(i).forEach(id=>{if(idx[id]!=null)rows[idx[id]].v[k]++})});
+  const cum=a=>{let s=0;return a.map(x=>s+=x)},running=S.trMode==='total';
+  const T=running?cum(tot):tot,tmax=Math.max(1,...T);
+  rows.forEach(r=>{r.raw=r.v;if(running)r.v=cum(r.v);r.sum=r.raw.reduce((a,b)=>a+b,0);const a=r.raw[n-2]+r.raw[n-3],b=r.raw[n-4]+r.raw[n-5];r.tr=n<6||!b?null:Math.round((a-b)/b*100)});
+  const cmax=Math.max(1,...rows.flatMap(r=>r.v));
+  let h='<h1>Changes over time</h1><p class="lede">How the collection has grown, quarter by quarter. Pick what to break it down by. The trend column compares the last two full quarters with the two before them; the current quarter is still filling.</p>'+
+   '<div class="covtools"><select data-f="trBy" aria-label="Break down by">'+Object.keys(FACETS).map(k=>opt(k,'By '+FACETS[k].n.toLowerCase(),S.trBy)).join('')+'</select>'+
+   '<select data-f="trMode" aria-label="Measure">'+opt('added','Items added each quarter',S.trMode)+opt('total','Running total',S.trMode)+'</select></div>'+
+   '<table class="cov tr"><tr><th></th>'+QS.map((q,i)=>'<th>'+q.label+(i===n-1?'<br><span style="font-weight:400">so far</span>':'')+'</th>').join('')+'<th>Total</th><th>Trend</th></tr>'+
+   '<tr class="bars"><th class="rowh">All items</th>'+T.map(v=>'<td class="tot"><div class="barv">'+v+'</div><div class="bar" style="height:'+Math.max(2,Math.round(v/tmax*70))+'px"></div></td>').join('')+'<td class="tot">'+its.length+'</td><td class="tot"></td></tr>';
+  rows.forEach(r=>{
+    h+='<tr><th class="rowh">'+esc(r.c.n)+'</th>'+r.v.map(v=>{const a=v/cmax;return v?'<td class="tot2" style="background:rgba(0,57,166,'+(.08+a*.82).toFixed(2)+');color:'+(a>.45?'#fff':'#18212D')+'">'+v+'</td>':'<td class="tot2 z">·</td>'}).join('')+
+      '<td class="tot">'+r.sum+'</td><td class="tot trend '+(r.tr==null?'':r.tr>10?'upt':r.tr<-10?'dnt':'')+'">'+(r.tr==null?'':r.tr>10?'▲ '+r.tr+'%':r.tr<-10?'▼ '+Math.abs(r.tr)+'%':'steady')+'</td></tr>';
+  });
+  $('#trends').innerHTML=h+'</table>';
+}
+
+/* ---------- collections and add form ---------- */
+function renderColls(){
+  const names=Object.keys(COLLS);
+  $('#colpop').innerHTML=names.length?names.map(n=>'<button data-act="loadcoll" data-v="'+esc(n)+'"><span class="dot" style="background:'+COLLS[n].color+'"></span><span style="flex:1">'+esc(n)+'</span><span class="meta">'+COLLS[n].ids.length+'</span></button>').join('')+'<div class="none">Select a collection to load it as seeds.</div>':'<div class="none">No collections yet. Open any item and choose “Save to collection”.</div>';
+  $('#upbtn').textContent='Upcoming events · '+ITEMS.filter(isUpcoming).length;
+}
+/* ---------- submission interview ---------- */
+const W={i:0,d:null,err:''};
+const WTYPES=[['story','A story','Something that happened in your teaching: a success, a surprise or a failure'],['practice','A practice','An activity, routine or policy a colleague could reuse'],['resource','A resource','A file or link: a module, assignment, rubric, slides, a reading list'],['event','An event','A workshop, talk, reading group or showcase']];
+const ABOUTQ={story:'Tell me what happened, in a few sentences. What did you or your students do with AI?',practice:'Describe it in a few sentences. What do students do, and what is AI’s part in it?',resource:'What is it, and what does it help a colleague or a student do?',event:'What will happen at the event, and who should come?'};
+const MOREQ={story:'What surprised you, or what would you do differently next time?',practice:'How does it run? Mention class size, the time it takes and what students produce.',resource:'Who is it for, and how should a colleague use it?'};
+const wizSteps=()=>['type','title','about',W.d.type==='event'?'event':'more','where','tools','attach','review'];
+function newDraft(){
+  const home=store.get('ailit-home',null)||{college:COLLEGES[0].id,dept:COLLEGES[0].depts[0].key};
+  return{type:'',title:'',about:'',more:'',college:home.college,dept:home.dept,course:'',toolsSel:null,url:'',files:[],ev:{date:'',time:'',format:'person',place:'',aud:'faculty',reg:'none'},tags:null,sugg:null,tagSig:''};
+}
+function openWizard(){W.mode='choose';W.i=0;W.err='';W.note='';W.warn=[];W.queue=null;W.qi=0;W.json='';W.d=newDraft();renderWiz();$('#dlg').showModal()}
+/* Tag suggestions come from keyword rules over the answers. A hosted version could ask an AI model instead. */
+const COMPRE={how:/how (ai|it|the model|these tools) works?|training data|hallucinat|language model|predict|under the hood|limitations?/i,eval:/evaluat|accura|check(ed|ing)?|verif|fact|wrong|errors?|critique|compar|mistakes?|hallucinat|judg/i,use:/prompt|brainstorm|draft|practice partner|workflow|getting started|hands-on|tutor|feedback from/i,ethics:/integrity|cheat|plagiar|disclos|\bcit(e|ing|ation)|honest|polic|ethic|syllabus|detector/i,bias:/bias|equit|fair|stereotyp|inclus|multilingual|access|represent|left out/i,privacy:/privacy|personal (data|information|details)|ferpa|confidential|student data|protected/i,disc:/disciplin|profession|\bfield|industry|clinical|career|workplace|practitioner/i,create:/creat|design|image|generat|compos|remix|media|produc/i,reflect:/reflect|journal|\blog\b|metacogn|portfolio|what (they|students|i) learned/i};
+const CTXRE={'Large lecture':/large|lecture hall|\b[12]\d\d students/i,'Online asynchronous':/online|asynchronous/i,'Writing-intensive':/writing|essay|composition|paper/i,'Lab':/\blab/i,'Studio':/studio|\bcrit\b|design critique/i,'Clinical':/clinical|patient|practicum|placement/i,'Seminar':/seminar/i,'Graduate':/graduate|doctoral|master'?s/i,'First-year':/first[- ]year|freshm[ae]n|introductory/i,'Capstone':/capstone|senior (project|seminar)/i,'Assessment redesign':/assess|rubric|grading|exam|redesign/i,'Syllabus policy':/syllabus|polic/i};
+const RKGUESS=[['module',/icollege|module|d2l/i],['rubric',/rubric/i],['assignment',/assignment/i],['policy',/syllabus|policy statement/i],['slides',/slides?\b|deck|powerpoint/i],['handout',/handout|one-pager/i],['reading',/reading list|bibliograph/i],['prompts',/prompt library|prompts/i],['video',/video|recording/i],['lesson',/lesson plan|activity/i],['case',/case study/i],['quiz',/quiz|question bank/i],['questions',/discussion questions/i],['template',/template/i]];
+const TOOLRE={'Microsoft Copilot':/(?<!github )copilot/i,'ChatGPT':/chat ?gpt|\bgpt/i,'Claude':/\bclaude/i,'Gemini':/gemini/i,'NotebookLM':/notebook ?lm/i,'Perplexity':/perplexity/i,'GitHub Copilot':/github copilot/i,'Adobe Firefly':/firefly/i,'Elicit':/\belicit\b/i,'Zoom AI Companion':/zoom/i,'D2L Lumi':/\blumi\b/i};
+const wizText=d=>[d.title,d.about,d.more].join(' ');
+function suggestTags(d){
+  const text=wizText(d),count=re=>(text.match(new RegExp(re.source,'gi'))||[]).length;
+  let comps=COMPS.map(c=>[count(COMPRE[c.id]),c.id]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]);
+  if(!comps.length)comps=[d.type==='story'?'reflect':'use'];
+  let areas=AREAS.map(a=>[count(a.re),a.id]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]);if(!areas.length)areas=['reading'];
+  const ctx=CTXS.filter(c=>CTXRE[c].test(text)),num=parseInt((d.course.match(/\d{4}/)||[''])[0]);
+  if(num&&num<2000&&!ctx.includes('First-year'))ctx.push('First-year');
+  if(num>=6000&&!ctx.includes('Graduate'))ctx.push('Graduate');
+  const rk=(RKGUESS.find(k=>k[1].test(text))||['guide'])[0];
+  return{comps,tcomps:tcompsFor({title:text,type:d.type,comps,areas}),areas,ctx:ctx.slice(0,3),rkind:d.type==='resource'?rk:''};
+}
+function collectStep(k){
+  const d=W.d,v=id=>{const e=document.getElementById(id);return e?e.value.trim():''},g=n=>[...document.querySelectorAll('#wiz input[name='+n+']:checked')].map(e=>e.value);
+  if(k==='type'){if(!d.type)return'Choose one to begin'}
+  else if(k==='title'){d.title=v('wTitle');if(!d.title)return'Give it a title first'}
+  else if(k==='about'){d.about=v('wAbout');if(d.about.length<15)return'Describe it in a sentence or two'}
+  else if(k==='more')d.more=v('wMore');
+  else if(k==='event'){d.ev={date:v('wDate'),time:v('wTime'),format:v('wFormat'),place:v('wPlace'),aud:v('wAud'),reg:v('wReg')};if(!d.ev.date)return'Add the event date'}
+  else if(k==='where'){d.college=v('wCollege');d.dept=v('wDept');d.course=v('wCourse')}
+  else if(k==='tools')d.toolsSel=g('wtool');
+  else if(k==='attach')d.url=v('wUrl');
+  else if(k==='review'){d.tags={comps:g('wcomps'),tcomps:g('wtcomps'),areas:g('wareas'),ctx:g('wctx'),rkind:v('wRkind')};d.toolsSel=g('wtool');if(!d.tags.comps.length)return W.mode==='form'?'Tick at least one learning competency, or press “Suggest tags”':'Keep at least one learning competency'}
+  return'';
+}
+const formSteps=()=>['title','about',W.d.type==='event'?'event':'more','where','attach','review'];
+function formCollect(){const t=document.getElementById('wType');if(t)W.d.type=t.value;let err='';formSteps().forEach(k=>{const e=collectStep(k);if(e&&!err)err=e});return err}
+const wizCollect=()=>W.mode==='form'?formCollect():W.mode==='interview'?collectStep(wizSteps()[W.i]):'';
+function wizEnter(){
+  const k=wizSteps()[W.i],d=W.d;
+  if(k==='tools'&&d.toolsSel===null)d.toolsSel=TOOLS.filter(t=>TOOLRE[t].test(wizText(d)));
+  if(k==='review'){const sig=d.type+'|'+wizText(d)+'|'+d.course;if(sig!==d.tagSig){d.tagSig=sig;d.sugg=suggestTags(d);d.tags=JSON.parse(JSON.stringify(d.sugg))}if(d.toolsSel===null)d.toolsSel=[]}
+}
+function wizGo(n){const e=wizCollect(),err=n>W.i?e:'';if(err){W.err=err;renderWiz();return}W.err='';if(n>=wizSteps().length){wizSubmit();return}W.i=Math.max(0,n);wizEnter();renderWiz()}
+function wizRecap(k){
+  const d=W.d,cut=t=>t.length>90?t.slice(0,88)+'…':t;
+  if(k==='type')return['Sharing',(WTYPES.find(t=>t[0]===d.type)||['','—'])[1].toLowerCase()];
+  if(k==='title')return['Title',d.title];
+  if(k==='about')return['About',cut(d.about)];
+  if(k==='more')return['More',d.more?cut(d.more):'(skipped)'];
+  if(k==='event')return['When',d.ev.date+(d.ev.time?', '+d.ev.time:'')+' · '+AUDN[d.ev.aud][2]];
+  if(k==='where')return['From',DEPT[d.dept].n+(d.course?' · '+d.course:'')];
+  if(k==='tools')return['Tools',(d.toolsSel||[]).join(', ')||'none'];
+  return['Attached',[d.url?'a link':'',d.files.length?plural(d.files.length,'file'):''].filter(Boolean).join(' and ')||'nothing'];
+}
+function stepBody(k){
+  const d=W.d,t=d.tags,sg=d.sugg;
+  const checks=(name,arr,on,sug)=>'<div class="checks">'+arr.map(a=>'<label'+(sug&&sug.includes(a[0])?' class="sug" title="Suggested"':'')+'><input type="checkbox" name="'+name+'" value="'+esc(a[0])+'"'+(on.includes(a[0])?' checked':'')+'>'+esc(a[1])+'</label>').join('')+'</div>';
+  if(k==='type')return'<h2>What would you like to share?</h2><div class="wtypes">'+WTYPES.map(x=>'<button data-act="wiztype" data-v="'+x[0]+'" class="'+(d.type===x[0]?'on':'')+'"><b class="type '+x[0]+'">'+x[1]+'</b><span>'+x[2]+'</span></button>').join('')+'</div>';
+  if(k==='title')return'<h2>What should we call it?</h2><p class="hint">A short, plain title a colleague would recognise.</p><input type="text" id="wTitle" maxlength="140" value="'+esc(d.title)+'" placeholder="'+({story:'What happened when…',practice:'Critique the bot: students grade…',resource:'Rubric: evaluating AI-assisted…',event:'Workshop: …'})[d.type]+'">';
+  if(k==='about')return'<h2>'+ABOUTQ[d.type]+'</h2><p class="hint">Write as you would tell a colleague. Mention the tools, the course and what students did; the tag suggestions come from this.</p><textarea id="wAbout" rows="5">'+esc(d.about)+'</textarea>';
+  if(k==='more')return'<h2>'+MOREQ[d.type]+'</h2><p class="hint">Optional, but it is often the most useful part.</p><textarea id="wMore" rows="4">'+esc(d.more)+'</textarea>';
+  if(k==='event')return'<h2>When and where is it, and who can come?</h2><div class="row"><label>Date<input type="date" id="wDate" value="'+esc(d.ev.date)+'"></label><label>Time<input type="text" id="wTime" value="'+esc(d.ev.time)+'" placeholder="12:00 to 1:00 pm"></label><label>Format<select id="wFormat">'+Object.keys(FORMATS).map(f=>opt(f,FORMATS[f],d.ev.format)).join('')+'</select></label></div>'+
+    '<label>Location or platform<input type="text" id="wPlace" value="'+esc(d.ev.place)+'" placeholder="Building and room, or Teams / Webex"></label>'+
+    '<div class="row"><label>Who can attend<select id="wAud">'+AUD.map(a=>opt(a[0],a[1],d.ev.aud)).join('')+'</select></label><label>Registration<select id="wReg">'+opt('none','Not required',d.ev.reg)+opt('required','Required',d.ev.reg)+'</select></label></div>';
+  if(k==='where')return'<h2>Where does it come from?</h2><p class="hint">Your college and department are remembered for next time.</p><label>College or unit<select id="wCollege">'+COLLEGES.map(c=>opt(c.id,c.name,d.college)).join('')+'</select></label><div class="row"><label>Department<select id="wDept">'+COL[d.college].depts.map(x=>opt(x.key,x.n,d.dept)).join('')+'</select></label><label>Course <span class="hint">(optional)</span><select id="wCourse">'+opt('','No specific course',d.course)+DEPT[d.dept].courses.map(c=>opt(c[0],c[0]+' '+c[1],d.course)).join('')+'</select></label></div>';
+  if(k==='tools')return'<h2>Which AI tools were involved?</h2><p class="hint">'+(d.toolsSel.length?'I ticked the ones you mentioned. ':'')+'Leave them all empty if no tool was used.</p>'+checks('wtool',TOOLS.map(x=>[x,x+(PROTECTED.includes(x)?' · protected':'')]),d.toolsSel);
+  if(k==='attach')return'<h2>Is there a link or a file to go with it?</h2><p class="hint">Optional. For an event, use the event or registration page.</p><label>Link<input type="url" id="wUrl" value="'+esc(d.url)+'" placeholder="https://"></label>'+
+    d.files.map((f,n)=>'<div class="file"><span class="ext">'+esc((f.name.split('.').pop()||'').slice(0,4).toUpperCase())+'</span><div style="flex:1"><div class="fn">'+esc(f.name)+'</div><div class="meta">'+fmtSize(f.size)+'</div></div><button class="btn small" data-act="wizrmfile" data-v="'+n+'">Remove</button></div>').join('')+
+    '<label class="drop">Add files<input type="file" multiple id="wFiles"><span class="hint">Any type: documents, slides, iCollege exports, rubrics, recordings.</span></label>';
+  return'<h2 class="rvhead">Here is how I tagged it. Change anything that is wrong.</h2><p class="hint">Tags with a blue dot are suggestions. Tick or untick freely; a few accurate tags beat many loose ones.</p>'+
+    (d.type==='resource'?'<label>Resource type<select id="wRkind">'+RKINDS.map(r=>opt(r.id,r.n+(r.id===sg.rkind?' (suggested)':''),t.rkind||'guide')).join('')+'</select></label>':'')+
+    '<label>What students learn'+checks('wcomps',COMPS.map(c=>[c.id,c.n]),t.comps,sg.comps)+'</label>'+
+    '<label>What instructors practise'+checks('wtcomps',TCOMPS.map(c=>[c.id,c.n]),t.tcomps,sg.tcomps)+'</label>'+
+    '<label>Focus areas'+checks('wareas',AREAS.map(c=>[c.id,c.n]),t.areas,sg.areas)+'</label>'+
+    '<label>Teaching context'+checks('wctx',CTXS.map(c=>[c,c]),t.ctx,sg.ctx)+'</label>'+
+    '<label>Tools'+checks('wtool',TOOLS.map(c=>[c,c+(PROTECTED.includes(c)?' · protected':'')]),d.toolsSel)+'</label>';
+}
+const wizHead=(title,sub)=>'<div class="wizhead"><b>'+title+'</b><span class="meta">'+(sub||'')+'</span>'+(W.mode==='choose'||W.queue?'':'<button class="btn small" data-act="wizmode" data-v="choose">Other ways to add</button>')+'<button class="btn small" data-act="closeadd">Cancel ✕</button></div>';
+const wizFoot=btns=>'<div class="wizfoot"><span class="werr">'+esc(W.err)+'</span><span class="wnote">'+esc(W.note||'')+'</span>'+btns+'</div>';
+function renderWiz(){
+  if(W.mode==='choose'){
+    $('#wiz').innerHTML=wizHead('Add to the web')+'<div class="wizq"><h2>How would you like to add it?</h2><div class="wtypes one">'+
+      '<button data-act="wizmode" data-v="interview"><b>Answer a few questions</b><span>Best for a first submission. One question at a time, and the tags are suggested from your answers.</span></button>'+
+      '<button data-act="wizmode" data-v="form"><b>Fill in one form</b><span>Fastest if you know what you want. Everything on one page, with a button to suggest tags.</span></button>'+
+      '<button data-act="wizmode" data-v="ai"><b>Let your AI assistant draft it</b><span>Give Copilot or Gemini your files or links along with our prompt. It returns a small file, already tagged, that you upload here. Good for several items at once.</span></button>'+
+      '</div><p class="hint">Whichever you choose, you review the tags before anything is added, and you can remove your additions later.</p></div>';
+    return;
+  }
+  if(W.mode==='form')return renderForm();
+  if(W.mode==='ai')return renderAI();
+  const steps=wizSteps(),k=steps[W.i],d=W.d,last=W.i===steps.length-1;
+  let h=wizHead('Answer a few questions','Step '+(W.i+1)+' of '+steps.length)+'<div class="wizbar"><i style="width:'+Math.round((W.i+1)/steps.length*100)+'%"></i></div>';
+  if(W.i)h+='<div class="recap">'+steps.slice(0,W.i).map((s,n)=>{const r=wizRecap(s);return'<button data-act="wizgo" data-v="'+n+'" title="Change this answer"><span>'+r[0]+'</span>'+esc(r[1])+'</button>'}).join('')+'</div>';
+  h+='<div class="wizq">'+stepBody(k)+'</div>'+wizFoot((W.i?'<button class="btn" data-act="wizgo" data-v="'+(W.i-1)+'">Back</button>':'')+(k==='type'?'':'<button class="btn primary" data-act="wizgo" data-v="'+(W.i+1)+'">'+(last?'Add to the web':k==='more'&&!d.more?'Next (or skip)':'Next')+'</button>'));
+  $('#wiz').innerHTML=h;
+  const f=$('#wiz input[type=text],#wiz textarea');if(f){f.focus();if(f.setSelectionRange)f.setSelectionRange(f.value.length,f.value.length)}
+}
+function renderForm(){
+  const d=W.d,q=W.queue;
+  if(!d.type)d.type='practice';
+  if(!d.tags){d.tags={comps:[],tcomps:[],areas:[],ctx:[],rkind:'guide'};d.sugg={comps:[],tcomps:[],areas:[],ctx:[],rkind:''}}
+  if(d.toolsSel===null)d.toolsSel=[];
+  const top=$('#wiz').scrollTop;
+  $('#wiz').innerHTML=wizHead(q?'Item '+(W.qi+1)+' of '+q.length+' from your AI assistant':'Fill in one form',q?'Check it, adjust the tags, then add it':'')+
+    (W.warn.length?'<div class="warnbox"><b>Worth checking</b><ul>'+W.warn.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul></div>':'')+
+    '<div class="wizq formmode"><label>Type<select id="wType">'+WTYPES.map(t=>opt(t[0],t[1].replace(/^An? /,'').replace(/^./,c=>c.toUpperCase()),d.type)).join('')+'</select></label>'+
+    formSteps().slice(0,-1).map(stepBody).join('')+
+    '<div class="tagbar"><h2>Tags</h2><button class="btn small" data-act="wizsuggest">Suggest tags from what I wrote</button></div>'+stepBody('review')+'</div>'+
+    wizFoot((q?'<button class="btn" data-act="wizskip">Skip this one</button>':'')+'<button class="btn primary" data-act="wizformsubmit">Add to the web</button>');
+  $('#wiz').scrollTop=top;
+}
+/* ----- AI-assistant route: a prompt to copy, and a JSON file to bring back ----- */
+function aiPrompt(){
+  const list=a=>a.join(' | ');
+  return `You are helping a Georgia State University instructor add items to the AI Literacy Resource Web, a shared collection of stories, practices, resources and events about teaching and learning with AI.
+
+I will give you files, links or a description. Review them, then describe each distinct item for the collection.
+
+How to work
+1. Read everything I provide. If you cannot open a link, say so and ask me to paste the text.
+2. If something essential is missing (my college, department or course, or the date of an event), ask me before you answer. Ask at most three short questions.
+3. Do not invent facts. Leave a field empty ("" or []) when you do not know it.
+4. Do not put student names or other personal information in any field.
+5. Write each summary in plain language, in the first person, in two to four sentences: what it is, what students or instructors do, and what happened or why it is useful.
+6. Choose tags ONLY from the lists below, copying the text exactly. Choose one to three per list. A few accurate tags are better than many loose ones.
+7. Reply with one JSON code block and nothing else, in exactly this shape:
+
+{
+  "items": [
+    {
+      "type": "practice",
+      "title": "Critique the bot: students grade an AI thesis draft",
+      "summary": "My composition students ask an AI tool to draft a thesis statement, then mark it against our rubric and compare it with their own. The class discussion is about where the tool was confidently wrong.",
+      "college": "College of Arts & Sciences",
+      "department": "English",
+      "course": "ENGL 1101",
+      "link": "",
+      "resource_type": "",
+      "learning_competencies": ["Evaluate AI output", "Reflect on learning with AI"],
+      "teaching_competencies": ["Assess learning when AI is available"],
+      "focus_areas": ["Writing", "Assessment and feedback"],
+      "teaching_context": ["First-year", "Writing-intensive"],
+      "tools": ["Microsoft Copilot"],
+      "event": { "date": "", "time": "", "format": "", "location": "", "audience": "", "registration": "" }
+    }
+  ]
+}
+
+Allowed values
+type: story | practice | resource | event
+resource_type (resources only): ${list(RKINDS.map(r=>r.n))}
+learning_competencies (what students build): ${list(COMPS.map(c=>c.n))}
+teaching_competencies (what instructors practise): ${list(TCOMPS.map(c=>c.n))}
+focus_areas: ${list(AREAS.map(c=>c.n))}
+teaching_context: ${list(CTXS)}
+tools: ${list(TOOLS)}
+event.date: YYYY-MM-DD
+event.format: ${list(Object.values(FORMATS))}
+event.audience: ${list(AUD.map(a=>a[1]))}
+event.registration: Not required | Required
+
+Colleges and their departments (use these names)
+${COLLEGES.map(c=>'- '+c.name+': '+c.depts.map(d=>d.n).join('; ')).join('\n')}
+
+When you are ready, ask me for the files, links or description.`;
+}
+function renderAI(){
+  $('#wiz').innerHTML=wizHead('Let your AI assistant draft it')+'<div class="wizq"><ol class="aisteps">'+
+    '<li><b>Copy the prompt</b> into Copilot or Gemini. Sign in with your GSU account so you are using the protected version.</li>'+
+    '<li><b>Give it your material</b>: attach files, paste links, or describe what you did. It may ask a question or two.</li>'+
+    '<li><b>Bring back its answer</b>: paste the JSON it gives you below, or save it as a .json file and upload it.</li></ol>'+
+    '<textarea id="aiPrompt" rows="7" readonly aria-label="Prompt to copy">'+esc(aiPrompt())+'</textarea>'+
+    '<div class="row" style="justify-content:flex-start"><button class="btn primary" data-act="aicopy" style="flex:none">Copy the prompt</button><button class="btn" data-act="aidownload" style="flex:none">Download it as a text file</button></div>'+
+    '<p class="hint">Do not give any AI tool student work that identifies a student. The prompt tells the assistant to leave names out.</p>'+
+    '<h2 style="font-size:15px">Paste the JSON here</h2><textarea id="aiJson" rows="6" placeholder=\'{ "items": [ … ] }\' aria-label="JSON from your assistant">'+esc(W.json||'')+'</textarea>'+
+    '<label class="drop" style="padding:10px">or upload the .json file<input type="file" id="aiFile" accept=".json,.txt,application/json,text/plain"></label></div>'+
+    wizFoot('<button class="btn primary" data-act="aicheck">Check it and continue</button>');
+}
+const norm=x=>String(x==null?'':x).toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,' ').trim();
+function pickIds(vals,list,warn,label){
+  const out=[];
+  (Array.isArray(vals)?vals:vals?[vals]:[]).forEach(v=>{const k=norm(v);if(!k)return;const m=list.find(x=>norm(x.id)===k||norm(x.n)===k||(x.s&&norm(x.s)===k))||list.find(x=>x.re2&&x.re2.test(String(v)));if(m){if(!out.includes(m.id))out.push(m.id)}else warn.push('Ignored a '+label+' that is not on our list: “'+v+'”')});
+  return out;
+}
+function draftFromJson(o,n){
+  const warn=[],d=newDraft(),s=x=>String(x==null?'':x).trim();
+  const ty=norm(o.type);d.type=['story','practice','resource','event'].includes(ty)?ty:'resource';
+  if(d.type!==ty)warn.push('The type “'+s(o.type)+'” was not recognised, so this is set to Resource');
+  d.title=s(o.title).slice(0,140);d.about=s(o.summary||o.description||o.about);d.url=s(o.link||o.url);
+  let col=COLLEGES.find(c=>[c.id,c.name,c.ab].some(x=>norm(x)===norm(o.college)));
+  let dep=(col?col.depts:DEPTS).find(x=>norm(x.n)===norm(o.department))||(col?col.depts:DEPTS).find(x=>norm(o.department)&&(norm(x.n).includes(norm(o.department))||norm(o.department).includes(norm(x.n))));
+  if(dep&&!col)col=COL[dep.college];
+  if(!col){warn.push('The college “'+s(o.college)+'” was not recognised; yours is filled in instead');col=COL[d.college]}
+  if(!dep||dep.college!==col.id){if(s(o.department))warn.push('The department “'+s(o.department)+'” is not listed under '+col.name+'; choose the right one');dep=col.id===d.college&&DEPT[d.dept].college===col.id?DEPT[d.dept]:col.depts[0]}
+  d.college=col.id;d.dept=dep.key;
+  const cr=s(o.course).toUpperCase().replace(/\s+/g,' ');
+  if(cr){if(dep.courses.some(c=>c[0]===cr))d.course=cr;else warn.push('The course “'+cr+'” is not on the list for '+dep.n+', so it was left blank')}
+  const tags={comps:pickIds(o.learning_competencies,COMPS,warn,'learning competency'),tcomps:pickIds(o.teaching_competencies,TCOMPS,warn,'teaching competency'),areas:pickIds(o.focus_areas,AREAS,warn,'focus area'),ctx:pickIds(o.teaching_context,CTXS.map(c=>({id:c,n:c})),warn,'teaching context'),rkind:''};
+  d.toolsSel=pickIds(o.tools,TOOLS.map(t=>({id:t,n:t,re2:TOOLRE[t]})),warn,'tool');
+  if(d.type==='resource'){tags.rkind=(pickIds(o.resource_type,RKINDS,warn,'resource type')[0])||(RKGUESS.find(k=>k[1].test(d.title+' '+d.about))||['guide'])[0]}
+  if(!tags.comps.length){const sg=suggestTags(d);tags.comps=sg.comps;warn.push('No learning competencies came through, so some were suggested from the summary')}
+  if(!tags.areas.length)tags.areas=suggestTags(d).areas;
+  if(!tags.tcomps.length)tags.tcomps=tcompsFor({title:d.title+' '+d.about,type:d.type,comps:tags.comps,areas:tags.areas});
+  d.tags=tags;d.sugg=JSON.parse(JSON.stringify(tags));d.tagSig='json';
+  if(d.type==='event'){
+    const e=o.event||{},dt=s(e.date);
+    d.ev={date:/^\d{4}-\d{2}-\d{2}$/.test(dt)?dt:'',time:s(e.time),format:(Object.keys(FORMATS).find(k=>norm(FORMATS[k])===norm(e.format))||(/online/i.test(s(e.format))?'online':'person')),place:s(e.location||e.place),aud:(AUD.find(a=>norm(a[1])===norm(e.audience)||norm(a[2])===norm(e.audience))||AUD[2])[0],reg:/required/i.test(s(e.registration))&&!/not/i.test(s(e.registration))?'required':'none'};
+    if(!d.ev.date)warn.push('The event date is missing or not in YYYY-MM-DD form; add it below');
+  }
+  if(!d.title)warn.push('There is no title; add one below');
+  if(d.about.length<15)warn.push('The summary is missing or very short; add one below');
+  return{d,warn};
+}
+function parseAI(text){
+  let t=String(text||'').trim().replace(/^```[a-z]*\s*/i,'').replace(/```\s*$/,'');
+  const a=t.search(/[\[{]/);if(a<0)throw new Error('I could not find any JSON in that. Paste the whole code block the assistant gave you.');
+  t=t.slice(a,Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'))+1);
+  let j;try{j=JSON.parse(t)}catch(e){throw new Error('That is not valid JSON ('+e.message+'). Ask the assistant to send the JSON again, complete and on its own.')}
+  const arr=Array.isArray(j)?j:Array.isArray(j.items)?j.items:[j];
+  const items=arr.filter(o=>o&&typeof o==='object'&&(o.title||o.summary||o.description));
+  if(!items.length)throw new Error('The JSON has no items with a title or summary.');
+  return items.slice(0,25).map(draftFromJson);
+}
+function loadQueued(){const q=W.queue[W.qi];W.d=q.d;W.warn=q.warn;W.err='';W.mode='form'}
+function wizSubmit(){
+  const d=W.d,t=d.tags;
+  const it={id:'u'+Date.now(),views:0,downloads:0,type:d.type,title:d.title,summary:d.about+(d.more?' '+d.more:''),url:d.url,contributor:null,by:'you',college:d.college,dept:d.dept,course:d.course||null,comps:t.comps,tcomps:t.tcomps.length?t.tcomps:['guide'],areas:t.areas.length?t.areas:['reading'],tools:d.toolsSel||[],ctx:t.ctx,links:[],endorse:0,date:Date.now(),updated:Date.now(),j1:Math.random()*2-1,j2:Math.random()*2-1,mine:true,thread:[],files:[]};
+  if(d.type==='resource')it.rkind=t.rkind||'guide';
+  if(d.type==='event'){it.eventDate=Date.parse(d.ev.date+'T12:00:00Z');it.ev={aud:d.ev.aud,reg:d.ev.reg,full:false,format:d.ev.format,place:d.ev.place,time:d.ev.time}}
+  const mine=store.get('ailit-added',[]);mine.push(Object.assign({},it));store.set('ailit-added',mine);
+  store.set('ailit-home',{college:d.college,dept:d.dept});
+  addFiles(it,d.files);
+  ITEMS.push(it);BYID[it.id]=it;it.degree=0;ITEMS.forEach(o=>{if(o!==it&&score(it,o)>=CONNECTED){it.degree++;o.degree++}});
+  S.build=null;S.seeds.push(it.id);
+  if(W.queue&&W.qi<W.queue.length-1){W.qi++;W.note='Added “'+it.title+'”. Here is the next one.';loadQueued();renderWiz();$('#wiz').scrollTop=0;return}
+  $('#dlg').close();
+  grow(10,true);S.stage='grow';S.sel=it.id;S.dtab='about';S.trip=null;setView('explore');
+  toast('Added. It already connects to '+it.degree+' items. You can remove it at any time.');
+}
+/* Contributors can take back what they added: their items, comments and files. */
+function removeItem(id){
+  const it=BYID[id];if(!it||!it.mine)return;
+  if(!confirm('Remove “'+it.title+'” from the web? Its comments and files are removed too.'))return;
+  ITEMS.splice(ITEMS.indexOf(it),1);delete BYID[id];
+  S.seeds=S.seeds.filter(x=>x!==id);S.results=S.results.filter(x=>x!==id);S.fresh.delete(id);S.trip=null;
+  for(const n in COLLS)COLLS[n].ids=COLLS[n].ids.filter(x=>x!==id);saveColls();
+  store.set('ailit-added',store.get('ailit-added',[]).filter(x=>x.id!==id));
+  delete UC[id];delete UF[id];delete TOUCH[id];LIKED.delete(id);
+  store.set('ailit-comments',UC);store.set('ailit-files',UF);store.set('ailit-touch',TOUCH);store.set('ailit-likes',[...LIKED]);
+  ITEMS.forEach(o=>o.links=o.links.filter(l=>l.to!==id));
+  computeDegrees();S.sel=null;render();toast('Removed your submission');
+}
+function removeComment(id,k){const it=BYID[id],c=it.thread[k];if(!c||!c.me)return;it.thread.splice(k,1);UC[id]=(UC[id]||[]).filter(x=>x.date!==c.date);store.set('ailit-comments',UC);renderPanel();toast('Comment removed')}
+function removeFile(id,k){const it=BYID[id],f=it.files[k];if(!f||f.sample||f.by!=='You')return;it.files.splice(k,1);delete BLOBS[id+'/'+f.name];UF[id]=(UF[id]||[]).filter(x=>!(x.name===f.name&&x.date===f.date));store.set('ailit-files',UF);renderPanel();toast('File removed')}
+
+/* ---------- wiring ---------- */
+function render(){
+  if(S.view==='explore'){renderPanel();renderMap()}else if(S.view==='list')renderList();else if(S.view==='coverage')renderCoverage();else renderTrends();
+  renderColls();
+}
+function setView(v){S.view=v;document.querySelectorAll('main').forEach(m=>m.classList.toggle('on',m.id===v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));render()}
+function fillBuild(){
+  const checks=(el,name,arr)=>el.innerHTML=arr.map(a=>'<label><input type="checkbox" name="'+name+'" value="'+esc(a[0])+'"'+(a[2]?' checked':'')+'>'+esc(a[1])+'</label>').join('');
+  checks($('#bTypes'),'types',TYPES.map(t=>[t[0],t[1],t[0]!=='person']));
+  checks($('#bRkinds'),'rkinds',RKINDS.map(c=>[c.id,c.n]));
+  checks($('#bColleges'),'colleges',COLLEGES.map(c=>[c.id,c.ab]));
+  checks($('#bComps'),'comps',COMPS.map(c=>[c.id,c.n]));checks($('#bTcomps'),'tcomps',TCOMPS.map(c=>[c.id,c.n]));
+  checks($('#bAreas'),'areas',AREAS.map(c=>[c.id,c.n]));checks($('#bTools'),'tools',TOOLS.map(c=>[c,c+(PROTECTED.includes(c)?' · protected':'')]));
+}
+function buildCriteria(){const f=new FormData($('#buildform'));return{types:f.getAll('types'),rkinds:f.getAll('rkinds'),colleges:f.getAll('colleges'),comps:f.getAll('comps'),tcomps:f.getAll('tcomps'),areas:f.getAll('areas'),tools:f.getAll('tools'),only:f.getAll('only'),n:+f.get('n'),x:f.get('x'),y:f.get('y')}}
+function buildCount(){const c=buildCriteria(),n=ITEMS.filter(i=>buildMatch(c,i)).length;$('#bcount').textContent=n.toLocaleString()+' items match'+(n>c.n?'; the map will show the top '+c.n:'');return n}
+$('#buildform').addEventListener('change',buildCount);
+$('#buildform').addEventListener('submit',e=>{
+  const c=buildCriteria(),all=ITEMS.filter(i=>buildMatch(c,i)).sort((a,b)=>rank(b)-rank(a));
+  if(!all.length){e.preventDefault();toast('Nothing matches. Untick something and try again.');return}
+  S.build=c;S.seeds=[];S.results=all.slice(0,c.n).map(i=>i.id);S.fresh=new Set();S.sel=null;S.trip=null;S.stage='grow';S.show='all';S.hidden=new Set();
+  AX.x=c.x;AX.y=c.y;$('#axX').value=c.x;$('#axY').value=c.y;
+  setView('explore');toast('Built a map of '+S.results.length+' items'+(all.length>S.results.length?' out of '+all.length.toLocaleString()+' that match':''));
+});
+function example(){startMap('writing')}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');
+  if(!e.target.closest('#colmenu'))$('#colmenu').classList.remove('open');
+  if(!t)return;
+  const a=t.dataset.act,id=t.dataset.id,v=t.dataset.v;
+  if(a==='stop'){e.stopPropagation();return}
+  if(a==='view')setView(v);
+  else if(a==='stage'){S.stage=v;S.sel=null;render()}
+  else if(a==='seed'){e.stopPropagation();toggleSeed(id)}
+  else if(a==='like'){e.stopPropagation();toggleLike(id)}
+  else if(a==='touch'){BYID[id].updated=Date.now();TOUCH[id]=BYID[id].updated;store.set('ailit-touch',TOUCH);render();toast('Marked as still current')}
+  else if(a==='select'){countView(id);S.sel=id;S.dtab='about';render()}
+  else if(a==='open'){S.sel=id;S.dtab='about';setView('explore')}
+  else if(a==='dtab'){S.dtab=v;renderPanel()}
+  else if(a==='samplefile'){countDl(id);render();toast('Sample file: nothing to download in the prototype, but the download was counted')}
+  else if(a==='dl'){countDl(id);setTimeout(render,50)}
+  else if(a==='post'){const tx=$('#ctext').value.trim();if(!tx){toast('Write something first');return}const c={by:'You',text:tx,date:Date.now(),me:true};BYID[id].thread.push(c);UC[id]=(UC[id]||[]).concat(c);store.set('ailit-comments',UC);renderPanel();toast('Posted')}
+  else if(a==='close'){S.sel=null;render()}
+  else if(a==='more'){grow(10);render()}
+  else if(a==='start')startMap(v);
+  else if(a==='build'){buildCount();$('#bdlg').showModal()}
+  else if(a==='closebuild')$('#bdlg').close();
+  else if(a==='clear'){S.build=null;S.seeds=[];S.results=[];S.fresh=new Set();S.sel=null;S.trip=null;S.stage='find';render()}
+  else if(a==='example')example();
+  else if(a==='show'){S.show=v;renderMap()}
+  else if(a==='hide'){S.hidden.has(v)?S.hidden.delete(v):S.hidden.add(v);renderMap()}
+  else if(a==='facet'){clearFilters();S[t.dataset.f]=v;S.sel=null;S.stage='find';render()}
+  else if(a==='cleardept'){S.fDept='';render()}
+  else if(a==='clearfilters'){clearFilters();render()}
+  else if(a==='upcoming'){clearFilters();S.lquick='upcoming';S.lsort={k:'event',dir:1};setView('list')}
+  else if(a==='listmap'){clearFilters();S.lquick='map';setView('list')}
+  else if(a==='quick'){S.lquick=v;S.lmax=150;if(v==='upcoming'||v==='attend')S.lsort={k:'event',dir:1};renderList()}
+  else if(a==='lsort'){S.lsort=S.lsort.k===v?{k:v,dir:-S.lsort.dir}:{k:v,dir:['likes','views','dls','updated','event','talk','files'].includes(v)?-1:1};renderList()}
+  else if(a==='lmore'){S.lmax+=150;renderList()}
+  else if(a==='export')exportXlsx(listRows());
+  else if(a==='trip'){const p=BYID[id];S.trip={person:id,ids:[id].concat(ITEMS.filter(i=>i.contributor===id).map(i=>i.id))};S.sel=null;render();toast(p.title+': '+(S.trip.ids.length-1)+' items shared')}
+  else if(a==='play'){if(playT){stopPlay();return}if(S.asOf<0)setTime(0);$('#playbtn').textContent='❚❚ Pause';playT=setInterval(()=>{if(S.asOf<0){stopPlay();return}setTime(S.asOf+1);if(S.asOf<0)stopPlay()},450)}
+  else if(a==='timenow'){stopPlay();setTime(MS.length)}
+  else if(a==='endtrip'){S.trip=null;S.sel=null;render()}
+  else if(a==='merge'){const ids=S.trip.ids;S.trip=null;if(!S.seeds.includes(ids[0]))S.seeds.push(ids[0]);S.results=S.results.filter(x=>x!==ids[0]);S.fresh=new Set();ids.slice(1).forEach(x=>{if(!S.seeds.includes(x)&&!S.results.includes(x)){S.results.push(x);S.fresh.add(x)}});S.stage='grow';S.sel=null;render();toast('Merged into your search')}
+  else if(a==='zoom'){const b=$('#svgbox');if(v==='fit'){Z.k=1;Z.x=0;Z.y=0;renderMap()}else zoomAt(b.clientWidth/2,b.clientHeight/2,v==='in'?1.4:1/1.4)}
+  else if(a==='colmenu')$('#colmenu').classList.toggle('open');
+  else if(a==='loadcoll'){S.seeds=COLLS[v].ids.filter(x=>BYID[x]);S.results=[];S.fresh=new Set();S.sel=null;S.trip=null;S.stage='grow';$('#colmenu').classList.remove('open');setView('explore');toast('Loaded “'+v+'” as seeds. Use “Show 10 more” to grow from it.')}
+  else if(a==='add')openWizard();
+  else if(a==='wizmode'){W.mode=v;W.err='';W.note='';W.warn=[];W.i=0;if(v==='choose')W.d=newDraft();renderWiz()}
+  else if(a==='wizsuggest'){formCollect();const d=W.d;d.sugg=suggestTags(d);d.tags=JSON.parse(JSON.stringify(d.sugg));d.toolsSel=[...new Set(d.toolsSel.concat(TOOLS.filter(t=>TOOLRE[t].test(wizText(d)))))];W.err=d.about.length<15?'Write the description first, then press “Suggest tags”':'';W.note=W.err?'':'Tags suggested. Adjust them as you like.';renderWiz()}
+  else if(a==='wizformsubmit'){W.note='';const err=formCollect();if(err){W.err=err;renderWiz();return}W.err='';wizSubmit()}
+  else if(a==='wizskip'){W.note='Skipped.';if(W.qi<W.queue.length-1){W.qi++;loadQueued();renderWiz();$('#wiz').scrollTop=0}else{$('#dlg').close();render()}}
+  else if(a==='aicopy'){const ta=$('#aiPrompt');ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}if(navigator.clipboard)navigator.clipboard.writeText(ta.value).catch(()=>{});W.json=$('#aiJson').value;W.err='';W.note='Prompt copied. Paste it into Copilot or Gemini.';renderWiz()}
+  else if(a==='aidownload'){const b=document.createElement('a');b.href=URL.createObjectURL(new Blob([aiPrompt()],{type:'text/plain'}));b.download='resource-web-prompt.txt';document.body.appendChild(b);b.click();b.remove()}
+  else if(a==='aicheck'){W.json=$('#aiJson').value;W.note='';try{W.queue=parseAI(W.json);W.qi=0;loadQueued()}catch(err){W.err=err.message;W.queue=null}renderWiz();$('#wiz').scrollTop=0}
+  else if(a==='wiztype'){W.d.type=v;wizGo(1)}
+  else if(a==='wizgo')wizGo(+v);
+  else if(a==='wizrmfile'){wizCollect();W.d.files.splice(+v,1);renderWiz()}
+  else if(a==='delitem')removeItem(id);
+  else if(a==='delc')removeComment(id,+v);
+  else if(a==='delf')removeFile(id,+v);
+  else if(a==='closeadd')$('#dlg').close();
+  else if(a==='covcol'){S.covCollege=v;renderCoverage()}
+  else if(a==='covback'){S.covCollege='';renderCoverage()}
+  else if(a==='covcell'){const r=t.dataset.r,by=S.covBy,col=S.covCollege,ty=S.covType;clearFilters();if(col){S.fCollege=col;S.fDept=r}else S.fCollege=r;S[FACETS[by].f]=t.dataset.c;S.fType=ty;S.sel=null;S.stage='find';setView('explore')}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.f==='q'){S.q=t.value;S.lmax=150;const pos=t.selectionStart;if(S.view==='list')renderList();else renderPanel();const q=document.querySelector('main.on [data-f=q]');if(q){q.focus();q.setSelectionRange(pos,pos)}}
+  else if(t.id==='timeR'){stopPlay();setTime(+t.value)}
+  else if(t.id==='asof'){S.covAsOf=+t.value;covGrid()}
+});
+document.addEventListener('change',e=>{
+  const t=e.target,f=t.dataset.f;
+  if(t.id==='wType'){formCollect();renderWiz()}
+  else if(t.id==='aiFile'){const f=t.files[0];if(f)f.text().then(x=>{W.json=x;W.err='';W.note='Loaded '+f.name+'. Press “Check it and continue”.';renderWiz()})}
+  else if(t.id==='wCollege'){wizCollect();W.d.college=t.value;W.d.dept=COL[t.value].depts[0].key;W.d.course='';renderWiz()}
+  else if(t.id==='wDept'){wizCollect();W.d.dept=t.value;W.d.course='';renderWiz()}
+  else if(t.id==='wFiles'){wizCollect();W.d.files.push(...t.files);renderWiz()}
+  else if(t.classList.contains('upfile')){const n=t.files.length;addFiles(BYID[t.dataset.id],[...t.files]);renderPanel();toast('Uploaded '+plural(n,'file'))}
+  else if(f&&f!=='q'){S[f]=t.value;if(f==='me')store.set('ailit-me',t.value);if(f==='fCollege')S.fDept='';S.lmax=150;render()}
+  else if(t.id==='startCollege'){if(t.value)startMap('college',t.value)}
+  else if(t.id==='axX'){AX.x=t.value;renderMap()}
+  else if(t.id==='axY'){AX.y=t.value;renderMap()}
+  else if(t.id==='axS'){AX.s=t.value;renderMap()}
+  else if(t.id==='fadeChk'){S.fade=t.checked;render()}
+  else if(t.id==='saveto'&&t.value){
+    let n=t.value;
+    if(n==='__new'){n=(prompt('Name the new collection')||'').trim();if(!n){t.value='';return}if(!COLLS[n])COLLS[n]={color:CCOLORS[Object.keys(COLLS).length%CCOLORS.length],ids:[]}}
+    const ids=COLLS[n].ids,i=ids.indexOf(t.dataset.id);
+    if(i>=0){ids.splice(i,1);toast('Removed from “'+n+'”')}else{ids.push(t.dataset.id);toast('Saved to “'+n+'”')}
+    saveColls();render();
+  }
+});
+$('#wiz').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='wTitle'){e.preventDefault();wizGo(W.i+1)}});
+const tip=$('#tip');
+(function(){
+  const svg=$('#svg');let d=null;
+  svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)))},{passive:false});
+  svg.addEventListener('pointerdown',e=>{if(e.button===0)d={x:e.clientX,y:e.clientY,zx:Z.x,zy:Z.y,moved:false}});
+  svg.addEventListener('pointermove',e=>{
+    if(!d)return;
+    const dx=e.clientX-d.x,dy=e.clientY-d.y;
+    if(!d.moved&&Math.hypot(dx,dy)<5)return;
+    if(!d.moved){d.moved=true;svg.setPointerCapture(e.pointerId);svg.classList.add('panning');tip.style.display='none'}
+    Z.x=d.zx+dx;Z.y=d.zy+dy;applyZ();
+  });
+  const end=e=>{if(d&&d.moved){svg.classList.remove('panning');try{svg.releasePointerCapture(e.pointerId)}catch(_){}}d=null};
+  svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+  svg.addEventListener('dblclick',e=>{if(e.target.closest('.node'))return;const r=svg.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,1.6)});
+})();
+$('#svg').addEventListener('mousemove',e=>{
+  const g=e.target.closest('.node');
+  if(!g){tip.style.display='none';return}
+  const it=BYID[g.dataset.id],r=$('#svgbox').getBoundingClientRect();
+  tip.innerHTML='<b>'+TYPEN[it.type]+'</b> · '+esc(it.title)+'<br><span style="opacity:.75">'+esc(it.type==='person'?it.role+', '+DEPT[it.dept].n:where(it)+' · ♥ '+it.endorse+' · '+usage(it)+' · updated '+fmtDate(it.updated)+(isUpcoming(it)?' · happening '+fmtDay(it.eventDate):''))+'</span>';
+  tip.style.display='block';tip.style.left=Math.min(e.clientX-r.left+14,r.width-290)+'px';tip.style.top=(e.clientY-r.top+14)+'px';
+});
+$('#svg').addEventListener('mouseleave',()=>tip.style.display='none');
+window.addEventListener('resize',()=>{if(S.view==='explore')renderMap()});
+
+generate();
+store.get('ailit-added',[]).forEach(i=>{if(DEPT[i.dept]){i.areas=i.areas||areasFor(i.title);i.updated=i.updated||i.date;i.tcomps=i.tcomps||tcompsFor(i);ITEMS.push(i)}});
+S.me=store.get('ailit-me','faculty');
+ITEMS.forEach(i=>{BYID[i.id]=i;i.thread=(i.thread||[]).concat(UC[i.id]||[]);i.files=(i.files||[]).concat(UF[i.id]||[]);if(i.type==='resource'&&!i.rkind)i.rkind=rkindFor(i.title);if(i.type==='event'){if(!i.ev)i.ev={aud:'faculty',reg:'none',full:false,format:'person',place:'',time:''};if(!i.eventDate)i.eventDate=i.date}if(TOUCH[i.id])i.updated=TOUCH[i.id];if(LIKED.has(i.id))i.endorse++});
+{const R3=mulberry32(4041);ITEMS.forEach(i=>{if(i.type==='person')return;const u=R3(),w=R3(),age=Math.max(.15,Math.min(1,(NOW-i.date)/(540*DAY)));if(i.views==null)i.views=Math.floor((6+u*u*520)*age+i.endorse*(6+w*10));if(i.downloads==null)i.downloads=i.files.length?Math.floor(i.views*(.04+w*.22)):0;i.views+=MYV[i.id]||0;i.downloads+=MYD[i.id]||0})}
+{const l=ITEMS.filter(i=>i.type!=='person').map(use).sort((a,b)=>a-b);HOT=Math.max(8,l[Math.floor(l.length*.9)])}
+QS=quarters();MS=months();$('#timeR').max=MS.length-1;$('#timeR').value=MS.length-1;
+computeDegrees();
+fillBuild();
+render();
+</script>
+</body>
+</html>
