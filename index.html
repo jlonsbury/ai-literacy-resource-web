@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <title>Hub · AI Literacy Resource Web (prototype)</title>
 <style>
 :root{
@@ -427,6 +428,17 @@ nav button .sm,header .btn .sm{display:none}
  .hero h1{font-size:24px}.wrap h1{font-size:21px}.trail{display:none}
  .spacer{display:none}.badge{margin-right:auto}
  .grid,.grid.narrow{grid-template-columns:1fr}
+ header{position:relative}#moremenu{position:static}
+ #moremenu .pop{left:10px;right:10px;top:auto;margin-top:6px;min-width:0}
+ #list .fbar{grid-template-columns:1fr 1fr}#list .fbar input{grid-column:1/-1}
+ #list,#trends,#coverage{padding:14px 12px}
+}
+/* map and working-group views on narrow screens: map on top, search panel below */
+@media(max-width:900px){
+ #explore{flex-direction:column;overflow:auto}
+ #explore #mapwrap{order:-1;flex:none;height:72vh;min-height:440px}
+ #explore aside{width:auto;flex:none;height:78vh;min-height:420px}
+ .covtools{flex-wrap:wrap}.axes{margin-left:0;flex-wrap:wrap}
 }
 </style>
 </head>
